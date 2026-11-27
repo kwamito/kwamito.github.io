@@ -1,0 +1,93 @@
+---
+title: "Recomp — An Offline-First Tracker for Body Recomposition"
+description: "An Android app for one person training at home: food, training, recovery, body measurements and a weekly review on one phone. No account and no server; the records live in SQLite on the device."
+problem: "Progress in body recomposition shows up slowly and across several records: food, training, sleep, weight, waist and photos. A tracker for it has to connect them, label estimates as estimates and leave unknown values unknown. It also has to keep health records and photos on the phone, with no account and no server."
+impact: "Recomp covers food, training, recovery, measurements, private photos and a weekly review in one Android app that works offline. Every write goes through one serial queue, past records are versioned rather than edited, and 429 Jest tests pin the rules and their wording. The schema is at version 12, and an older backup is migrated forward before it replaces anything."
+tags: ["React Native", "Expo", "TypeScript", "SQLite", "Android", "Kotlin", "Jest"]
+order: 6
+role: "Sole developer — personal project"
+period: "2026"
+metrics:
+  - { value: "429", label: "Jest tests in 57 files: 328 domain, 100 database, 1 performance" }
+  - { value: "12", label: "SQLite schema versions; an older backup is migrated forward on restore" }
+  - { value: "0", label: "Accounts or Recomp servers — records stay on the phone" }
+stack: ["Expo SDK 57", "React Native 0.86.3", "TypeScript 6.0", "expo-sqlite 57.0", "Kotlin with Tink 1.23", "Jest 29.7"]
+links: []
+screenshots:
+  - src: "/projects/recomp/1-home.jpg"
+    alt: "The Diary for Friday 27 November with demo data: a week strip with logged days marked, then an Energy card showing 1,021 kcal left now, 1,279 of 2,300 kcal eaten, 761 kcal planned but not counted yet, a bar split into breakfast, lunch and a dashed planned part, and protein at 70 of 150 g."
+  - src: "/projects/recomp/2-log-food.jpg"
+    alt: "Logging three large fried eggs for dinner. The food is labelled with its USDA FoodData Central source and ID, the amount is set by count on a ruler in quarters, and an Impact on today card shows plus 270 kcal, leaving 751 kcal."
+  - src: "/projects/recomp/3-weekly-review.jpg"
+    alt: "The weekly review for 16 to 22 November. The food log was complete on 5 of 7 days, the calorie average is 2,069 kcal over those 5 days, and the day-by-day table lists Wednesday 18 November as left out because it was not marked complete."
+  - src: "/projects/recomp/4-progress.jpg"
+    alt: "The Progress tab: a phase card for week 4 of 13 of recomposition, then Changes together, with the weight 7-day average falling from 84.6 to 82.5 kg, waist readings from 92 to 89.8 cm, no photo sessions yet, and push-up best sets rising from 11 to 13 reps."
+  - src: "/projects/recomp/5-backup.jpg"
+    alt: "Backup and data settings: an encrypted backup protected by a password of at least 8 characters, with a note that Recomp can't recover a forgotten password because there is no server, a choice to leave out or include photos, and the start of the automatic weekly backup card."
+---
+
+{/* Every claim below is listed with its evidence in VERIFICATION.md. */}
+
+## Overview
+
+Recomp is an Android app for one adult who trains at home, with food logging built around Ghanaian dishes and household portions. It ties food logging against a calorie and protein budget to training, recovery, optional fasting, body measurements, private progress photos and a weekly review.
+
+There is no account and no Recomp server. Records live in SQLite on the phone and leave it only through an encrypted backup or an export that the user asks for. Online food search and AI estimates of dishes are optional: they send only the search words, a barcode, or a dish description and photo, and with the switch off the app makes no network calls.
+
+It isn't in a store. I build signed release APKs and install each one over the last, which keeps the data.
+
+## The Challenge
+
+Drawing the screens was the easy part; keeping months of records honest was not.
+
+- **Unknown is not zero.** A food with no protein figure must not lower the day's protein, so a total with gaps has to say "at least".
+- **History must not move.** Editing a food or a target today must not change what was logged last month.
+- **The date changes while the app is open.** A phone keeps the app in memory overnight, and the next morning's entries must go to the new day.
+- **A double tap is not two meals.** Marking a planned meal as eaten twice at once must count it once.
+- **Figures on screen must add up.** Rounded parts shown beside a total have to sum to that total.
+
+## Architecture
+
+### Pure rules apart from storage
+
+`src/domain/` holds the rules as pure functions with no React or SQLite and an injected `Clock`. Repositories live in `src/db/`, work that spans them in `src/services/`, and `src/app/` holds only routes. Screens never recompute a rule. They take numbers and sentences from copy helpers such as `calculateBudget`, so tests pin the exact wording a user reads.
+
+### One write path
+
+Every write goes through `getWriteQueue(db).run(...)`. It runs writes one at a time, each in a `BEGIN IMMEDIATE` transaction on a dedicated write connection, and bumps `data_revision` so screens reload. If a write throws, its transaction rolls back and the next write in the queue still runs. I avoided expo-sqlite's `withExclusiveTransactionAsync` because it opens a connection with foreign keys off.
+
+### Versions instead of edits
+
+Foods, recipes and meal templates are versioned in `*_version` tables, and a logged item keeps its own name and nutrient snapshot. Target revisions are never edited: a replacement supersedes the old row through `superseded_by`, and backdating one needs `confirmedBackdate`. Anything history refers to is archived, never deleted.
+
+### Encryption in a small Kotlin module
+
+Photos and backups are encrypted in a local Expo module with Tink streaming AES-256-GCM. The photo keyset is wrapped by a non-exportable Android Keystore key, so vault files can't be read on another device. A backup file starts with an `RCBK` header, a version and a PBKDF2-HMAC-SHA256 salt and iteration count (600,000 by default), and the header is authenticated with the body. I wrote no cryptography by hand.
+
+## Technical Highlights
+
+### Integer thousandths and one rounding rule
+
+Nutrients, quantities and measurements are stored as integer thousandths, and unknown is `null`, never 0. There is one rounding policy, half away from zero, and `mulDivRound` computes it exactly with `BigInt`. Snapshot rows carry `*_complete` flags, so a partly known total is shown as "at least". The weekly review averages calories only over days marked complete with every figure known, and it lists each day it left out and why.
+
+### Dates that follow the phone
+
+Today's date comes from `useToday()`, a state value checked every 30 seconds and when the app returns to the foreground. In 1.24.0 I read the date during render instead; the React Compiler memoized it, the Today screen still showed yesterday the next morning, and water added there went to yesterday. A day picked with the arrows now holds only until the date changes (`shownDay` and `pickDay`).
+
+### Idempotent state changes
+
+`markMealEaten` is one conditional `UPDATE` that only moves a meal from planned, draft or skipped to eaten. A test fires it twice at once and expects one `MARKED` and one `ALREADY_EATEN`. A partial unique index allows at most one active fast.
+
+### Restore that can't half-finish
+
+Restore replaces everything or nothing. Rows go into a staging database migrated to the backup's schema version and then forward, `PRAGMA foreign_key_check` must pass, and the live tables are swapped in one transaction through `ATTACH`. The schema is at version 12, and a test restores an older backup by migrating it forward before it replaces the data. Tests also check that an unsupported version, an unknown table or broken references leave the data untouched, and that a failure during replacement rolls back.
+
+### Tests
+
+`npm test` runs 429 Jest tests in 57 files: 328 tests of pure domain rules, 100 tests of the repositories against `node:sqlite`, and one performance test.
+
+## What I Learned
+
+Much of the correctness here comes from deciding what not to store. Personal bests, the Last 30 days view and the maintenance estimate are worked out from raw records each time, so there is nothing to fall out of step. The weekly review keeps a fingerprint of its findings, and a saved review is flagged when the records under it change.
+
+The date bug taught me that passing tests prove the rules, not the running app. So every user-facing change is also checked on an emulator, and date logic by moving the emulator's clock forward with the app in the background. I also keep each product decision in one decisions file, so a settled decision isn't argued again.

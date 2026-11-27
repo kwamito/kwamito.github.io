@@ -1,0 +1,97 @@
+---
+title: "Sleep Companion — An Offline Sleep Journal for Android"
+description: "A sleep journal for adults who want to understand their own nights. It works fully offline on one phone, with no account and no server."
+problem: "I wanted a sleep journal that works in airplane mode, without an account, a wearable or a server, and that I could trust over years. What I typed should stay what I typed, unknown details should stay unknown, and every number should trace back to the entries. A single overall sleep score would hide exactly the details I wanted to see."
+impact: "Sleep Companion is a signed Android app with a journal, trends, weekly and monthly reports, and rewards that are recomputed from the records on every save. 396 Jest tests cover the domain rules, database and services, and the release APK requests no network permission."
+tags: ["React Native", "Expo", "TypeScript", "SQLite", "Android", "Jest", "Kotlin"]
+order: 7
+role: "Sole developer — personal project"
+period: "2026"
+metrics:
+  - { value: "396", label: "Jest tests in 70 files, all passing" }
+  - { value: "0", label: "Network permissions in the release APK" }
+  - { value: "14", label: "Database migrations, each in its own transaction" }
+stack: ["Expo SDK 57", "React Native 0.86.3", "React 19.2.3", "TypeScript 6.0", "expo-sqlite 57.0.4", "Zod 3.25", "Luxon 3.7", "Jest 29.7", "Kotlin (local Expo modules)"]
+links: []
+screenshots:
+  - src: "/projects/sleep-companion/1-home.jpg"
+    alt: "Today screen in light mode: a 24-hour dial shows last night's estimated sleep of 7 hours 50 minutes against an 8-hour goal, with rested 3 of 5, 10 minutes to fall asleep and one waking below it."
+  - src: "/projects/sleep-companion/2-check-in.jpg"
+    alt: "Editing a sleep entry: a 24-hour dial with bedtime and wake handles shows 8 hours 5 minutes in bed, and two tiles give bedtime 22:40 on Thursday 26 November and wake time 06:45 on Friday 27 November."
+  - src: "/projects/sleep-companion/3-no-estimate.jpg"
+    alt: "A single night's details: 8 hours 25 minutes in bed, time to fall asleep shown as a dash, and a note saying to add time to fall asleep and time awake to see estimated sleep."
+  - src: "/projects/sleep-companion/4-trends.jpg"
+    alt: "Trends for the last 7 days: average sleep 7 hours 31 minutes, 7 of 7 nights logged, goal met on 0 of 6, and a bar chart of nightly estimates against an 8-hour goal line with one gap."
+  - src: "/projects/sleep-companion/5-weekly-report.jpg"
+    alt: "Weekly report for 16 to 22 November, final, 6 of 7 nights logged: 7 hours 38 minutes a night on average, goal met on 1 of 5 nights, and observations that state no cause is inferred."
+  - src: "/projects/sleep-companion/6-restore-backup.jpg"
+    alt: "Restore from backup sheet: the backup date and counts of 20 nights, 1 nap, 11 energy entries and 3 routine items, a warning that restoring replaces everything, and buttons to replace all data or back up current data first."
+---
+
+{/* Facts and numbers are traced in VERIFICATION.md. Screenshots use fictional demo data. */}
+
+## Overview
+
+Sleep Companion is a sleep journal for adults. Each morning I record when I went to bed, when I woke and how rested I feel, and optionally how long it took to fall asleep, time awake and factors such as caffeine. The app turns that into trends and weekly and monthly reports, with a wind-down routine and a bedtime alarm.
+
+The defining constraint is that it runs on one phone with no account and no server. All state lives in one SQLite database on the device, and the release build requests no network permission. Android's own device backup may still copy app data, depending on the phone's settings. It is an Android app built with React Native and Expo. I build signed release APKs and install them directly; the repository has no store listing.
+
+## The Challenge
+
+Logging a night is easy; keeping the record honest over months is not.
+
+- **A night crosses midnight.** It must stay on the date it was logged, through daylight-saving changes and trips to another time zone.
+- **Missing must stay missing.** If I don't record how long it took to fall asleep, there is no estimate, not a zero.
+- **Rewards must follow the records.** XP and streaks have to change when I edit or delete a night, and never pay twice for the same action.
+- **The phone is the only copy.** A backup has to be complete, checked before it replaces anything, and readable by later versions of the app.
+- **Writes overlap.** One screen can issue several queries at once while a save is in progress, and a save must land completely or not at all.
+
+## Architecture
+
+### A pure domain core
+
+Calculations live in `src/domain` as plain TypeScript, with no React, SQLite or device APIs. Screens load data, call a service and render. Today, Trends, the reports and the PDF all use the same `src/domain/metrics` functions, so they cannot disagree about a number.
+
+### One write path
+
+Every write goes through `getWriteQueue(db)`. It runs each task inside `BEGIN IMMEDIATE … COMMIT` on a separate write connection, rolls back on any error and increments a `data_revision` counter before committing. I chose a queue over ad hoc transactions so ordering is explicit and every write has the same failure behaviour.
+
+### SQLite as the single source of truth
+
+XP, badges, streaks and challenge progress are recomputed from the records. Chart geometry lives in `src/domain/charts`, and the same geometry is drawn on screen and written into report PDFs.
+
+### Native work behind small ports
+
+The bedtime alarm and the optional Health Connect integration are local Kotlin modules behind small TypeScript interfaces. Those do nothing when the module is absent, and tests use fakes.
+
+### Versioned backups
+
+A backup is versioned JSON of every table. Restore parses and validates the whole file with Zod before touching the database, then replaces all data in one write transaction. Files over 20 MiB are rejected before they are read.
+
+## Technical Highlights
+
+### Time zones and daylight saving
+
+Each entry stores UTC instants, its time zone, its offsets and its local wake date. The date is recomputed only when that entry's timing or zone changes, so a trip abroad does not move old nights. At startup the app resolves a fixed London night across each 2026 clock change through the production Hermes runtime; if the result is wrong, it shows a message and never opens the database. Tests compare calendar arithmetic with Luxon for every day from 1999 to 2031, and local dates in nine zones.
+
+### Estimates that refuse to guess
+
+Estimated sleep is time in bed minus time to fall asleep minus time awake. `estimatedSleepMinutes` returns `null` when either deduction is unknown. A night without an estimate still counts as logged, but it is left out of averages and goal counts, so the screen can say "Goal met 0 of 6" when 7 nights were logged.
+
+### Rewards as reconciliation
+
+Each award has a stable key such as `morning_check_in:2026-10-12`. After any change, `reconcileRewards` recomputes the full list and compares it with the ledger inside the same write transaction. It inserts new keys, marks keys that are no longer earned as ineligible and restores them if they are earned again. An award is never paid twice, and XP cannot disagree with the records it came from.
+
+### A transaction that ignored foreign keys
+
+Early on, writes made with expo-sqlite's `withExclusiveTransactionAsync` ran on a new native connection that never had `PRAGMA foreign_keys = ON`. `ON DELETE CASCADE` silently did nothing, and deleted nights left orphaned rows behind. I removed every call to it, ran transactions on a connection the app configures itself, added a migration that deletes the orphaned rows, and added a test that checks foreign keys on the write connection.
+
+### Migrations and tests
+
+There are 14 migrations. Each runs in its own transaction and is recorded; a failure shows a recovery screen that can export the raw database file, and a database newer than the app is refused. The Jest suite has 396 tests in 70 files. Database tests run the real migrations and SQL against Node's `node:sqlite`.
+
+## What I Learned
+
+A bug that throws an error is cheap; a bug that quietly writes the wrong thing is the one that costs a user. The foreign-key problem passed every screen I looked at and only showed up as rows that should not exist. Now I check a library's guarantees at the connection level instead of trusting a convenient helper.
+
+Deriving rewards from records instead of adding XP from buttons was slower to build. It paid off with every later feature: edits, deletions, backfills and restores all correct the totals through one function, and a restore recomputes XP instead of trusting the number in the file.
