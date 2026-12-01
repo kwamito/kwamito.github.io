@@ -1,0 +1,89 @@
+/* ================================================================
+   Hero visual — exploded strata (see HeroVisual.astro). CSS 3D only.
+   Each tag faces the viewer by undoing its parents' rotations:
+   the tilt (--rx, --ry from the pointer) and the block's own angle.
+   ================================================================ */
+.hv { --rx: 0deg; --ry: 0deg; --ease: cubic-bezier(.2, .75, .2, 1); --hv-sub: #23272e; --hv-sub-line: #3a404b; display: none; }
+.dark .hv { --hv-sub: #272c35; --hv-sub-line: #3d4450; }
+@media (min-width: 1100px) { .hv { display: block; } }
+.hv1 { margin: 0; }
+
+.hv-stage { position: relative; height: 420px; perspective: 1500px; perspective-origin: 50% 42%; }
+.hv-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--ry)) rotateY(var(--rx)); transition: transform .5s var(--ease); }
+@media (max-width: 1279px) { .hv-tilt { scale: .9; } }
+.hv-cap { margin: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; font-size: 13.5px; line-height: 1.5; color: var(--subtle); }
+.hv-cap .label { margin-right: 6px; }
+.hv-ctl { display: flex; gap: 8px; flex: none; }
+.hv-ctl .ctl[aria-checked='true'] { background: var(--sub); color: var(--sub-fg); border-color: var(--sub); }
+
+/* a tag: a zero-size anchor at a 3D point; its child faces the viewer */
+.hv .tag { position: absolute; width: 0; height: 0; transform-style: preserve-3d; pointer-events: none; transition: transform .5s var(--ease); }
+.hv .tag > span {
+  position: absolute; white-space: nowrap; padding: 5px 10px; border-radius: 999px;
+  background: var(--sub); color: var(--sub-fg); border: 1px solid var(--sub-line);
+  font: 500 12px/1.2 var(--font-mono); transition: opacity .4s, border-color .3s;
+}
+.hv .tag b { color: var(--amber); font-weight: 500; }
+
+/* ---------- the block ---------- */
+.hv1 .blk {
+  --gap: 13px; --t: 9px;
+  position: absolute; left: 128px; top: 50%; width: 208px; height: 146px; margin: -73px 0 0 -104px;
+  transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-38deg);
+}
+html[data-under='on'] .hv1 .blk, .hv1 .hv-stage:hover .blk { --gap: 62px; }
+.hv1 .blk::before { /* floor shadow */
+  content: ''; position: absolute; inset: -18%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .22), transparent);
+  transform: translateZ(calc(-2 * var(--gap) - 30px)); transition: transform .8s var(--ease);
+}
+.hv1 .pl {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: translateZ(calc((var(--z) - 2) * var(--gap)));
+  transition: transform .8s var(--ease) calc((4 - var(--z)) * 45ms);
+}
+.hv1 .pl::before, .hv1 .pl::after { content: ''; position: absolute; transition: background-color .3s; }
+.hv1 .pl::before { left: 0; top: 100%; width: 100%; height: var(--t); transform-origin: top; transform: rotateX(-90deg); }
+.hv1 .pl::after { right: 100%; top: 0; width: var(--t); height: 100%; transform-origin: right; transform: rotateY(-90deg); }
+.hv1 .pl-face { position: absolute; inset: 0; border-radius: 3px; transition: border-color .3s, box-shadow .3s; }
+
+.hv1 .pl-sub .pl-face {
+  background-color: var(--hv-sub); border: 1px solid var(--hv-sub-line);
+  background-image: linear-gradient(var(--hv-sub-line) 1px, transparent 1px), linear-gradient(90deg, var(--hv-sub-line) 1px, transparent 1px);
+  background-size: 26px 26px; background-position: 12px 12px;
+}
+.hv1 .pl-sub::before { background: #121418; }
+.hv1 .pl-sub::after { background: #0c0e11; }
+.hv1 .pl-k { position: absolute; left: 12px; bottom: 10px; font: 500 13px var(--font-mono); color: var(--sub-muted); transition: color .3s; }
+.hv1 .pl-sub[data-seen] .pl-face { border-color: var(--amber); }
+.hv1 .pl-sub[data-seen] .pl-k { color: var(--amber); }
+.hv1 .pl-sub[data-current] .pl-face { box-shadow: inset 0 0 0 1px var(--amber), 0 0 38px rgb(240 180 76 / .5); }
+.hv1 .pl-sub[data-current]::before { background: #6b5124; }
+.hv1 .pl-sub[data-current]::after { background: #4f3c1b; }
+
+.hv1 .pl-top .pl-face { background: var(--m-bg); color: var(--m-fg); padding: 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; box-shadow: inset 0 0 0 1px #d9d5ca; }
+.hv1 .pl-top::before { background: #d4d0c4; }
+.hv1 .pl-top::after { background: #c3bfb2; }
+.hv1 .rec-k { font: 500 11.5px var(--font-mono); color: var(--m-subtle); }
+.hv1 .rec-t { font: 600 19px/1.1 var(--font-sans); }
+.hv1 .rec-chip { font: 500 11.5px var(--font-mono); padding: 3px 8px; border-radius: 999px; background: var(--m-chip); transition: background-color .3s, color .3s; }
+.hv1 .rec-chip .s2 { display: none; }
+.hv1:is([data-step='6'], [data-step='all']) .rec-chip { background: #e3e8fa; color: #2446c4; }
+.hv1:is([data-step='6'], [data-step='all']) .rec-chip .s1 { display: none; }
+.hv1:is([data-step='6'], [data-step='all']) .rec-chip .s2 { display: inline; }
+.hv1 .rec-btn { margin-top: auto; padding: 7px 16px; border-radius: 999px; background: var(--m-fg); color: var(--m-bg); font: 500 13px var(--font-sans); transition: transform .2s, background-color .2s; }
+.hv1 .pl-top[data-current] .rec-btn { background: #2446c4; transform: scale(.93); }
+
+/* tags sit at each plate's right corner and face the viewer */
+.hv1 .tag { left: 100%; top: 100%; transform: rotateZ(38deg) rotateX(-56deg) rotateY(calc(-1 * var(--rx))) rotateX(calc(-1 * var(--ry))); }
+.hv1 .tag > span { left: 14px; top: -19px; opacity: 0; display: grid; gap: 2px; padding: 5px 11px; border-radius: 10px; font-size: 11.5px; }
+.hv1 .tag > span::before { content: ''; position: absolute; right: 100%; top: 50%; width: 16px; border-top: 1px dashed var(--line-strong); }
+.hv1 .pl[data-current] .tag > span { border-color: var(--amber); }
+html[data-under='on'] .hv1 .tag > span, .hv1 .hv-stage:hover .tag > span { opacity: 1; transition-delay: .35s; }
+
+/* ---------- reduced motion: hold still, show the layers open ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hv *, .hv *::before, .hv *::after { transition: none !important; animation: none !important; }
+  .hv1 .blk { --gap: 62px; }
+  .hv1 .tag > span { opacity: 1; }
+}

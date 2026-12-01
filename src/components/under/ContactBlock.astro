@@ -1,0 +1,59 @@
+---
+import { site, displayUrl } from '../../config/site';
+import { compact } from '../../lib/compact';
+import { lookingFor } from '../../data/profile';
+
+interface Props {
+  /** Page version: an h1 "Let's talk." plus what I'm looking for. */
+  page?: boolean;
+}
+
+const { page = false } = Astro.props;
+const rows = compact([
+  site.email && { k: 'Email', label: site.email, href: `mailto:${site.email}`, copy: site.email, external: false },
+  site.linkedin && { k: 'LinkedIn', label: `${displayUrl(site.linkedin)} ↗`, href: site.linkedin, copy: site.linkedin, external: true },
+  site.github && { k: 'GitHub', label: `${displayUrl(site.github)} ↗`, href: site.github, copy: site.github, external: true },
+  site.cv && { k: 'CV', label: 'Download PDF', href: site.cv, copy: null, external: false },
+]);
+const Heading = page ? 'h1' : 'h2';
+---
+
+<section class="wrap sec" id="contact" aria-labelledby="contact-title">
+  <div class="cols">
+    <div>
+      <p class="label avail">{site.availability}</p>
+      <Heading class={page ? 'text-title' : 'text-heading'} id="contact-title">{page ? "Let's talk." : 'Building something that has to stay correct?'}</Heading>
+      <p class="lede">I lead backend work on multi-role, workflow-heavy platforms in Django, PostgreSQL and Google Cloud. Tell me what you are building.</p>
+      {page && (
+        <>
+          <p class="label" style="margin-top:22px">What I'm looking for</p>
+          <ul class="looking" role="list">{lookingFor.map((l) => <li>{l}</li>)}</ul>
+        </>
+      )}
+    </div>
+    <div>
+      <dl class="copyrows">
+        {rows.map((r) => (
+          <div class="copyrow">
+            <dt>{r.k}</dt>
+            <dd><a href={r.href} {...(r.external ? { target: '_blank', rel: 'noopener noreferrer' } : r.k === 'CV' ? { download: true } : {})}>{r.label}</a></dd>
+            <dd>{r.copy && <button class="ctl" type="button" data-copy={r.copy} aria-label={`Copy ${r.k}`}>Copy</button>}</dd>
+          </div>
+        ))}
+      </dl>
+      {site.email && <p style="margin-top:16px"><a class="btn btn-primary" href={`mailto:${site.email}`}>Write an email</a></p>}
+      <p class="reply">I reply within a couple of days.</p>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .avail::before { content: '● '; color: var(--accent); }
+  h1, h2 { margin: 8px 0 0; }
+  .lede { margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 36rem; }
+  .looking { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+  .looking li { position: relative; padding-left: 20px; }
+  .looking li::before { content: ''; position: absolute; left: 0; top: .8em; width: 10px; height: 1px; background: var(--line-strong); }
+  .reply { margin: 12px 0 0; font-size: 14px; color: var(--subtle); }
+</style>

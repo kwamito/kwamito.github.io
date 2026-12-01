@@ -1,0 +1,36 @@
+---
+// Two people approve the same record at the same moment: A takes the row lock, B waits,
+// then B sees A's result. Plays once when it scrolls into view. Used in MDX as <Race />.
+import { race, inlineCode } from '../../data/underneath';
+---
+
+<figure class="race" id="race" data-player data-steps="5" data-ms="2000,2200,2200,2200" data-loop="false" data-hold="1200" data-race={JSON.stringify(race)}>
+  <figcaption class="race-head"><span class="fig-num">Live sequence</span> Two people approve the same record at the same moment</figcaption>
+  <div class="race-top" aria-hidden="true">
+    {['a', 'b'].map((w) => (
+      <div class={`mock rc rc-${w}`}>
+        <p class="mk-top"><span>Staff member {w.toUpperCase()}</span><span>record R-1</span></p>
+        <div class="mk-row"><span class="mk-btn">Approve</span><span class="mk-status" data-race-status={w}></span></div>
+      </div>
+    ))}
+  </div>
+  <div class="race-under" aria-hidden="true">
+    <div class="rec"><span class="rlab">record R-1</span><b data-race-state>state S1</b><span class="lock" data-race-lock>lock: free</span></div>
+    <div class="hist"><span class="rlab">history</span><ol><li>staff A · S1 → S2 · replaced S1</li></ol></div>
+  </div>
+  <p class="race-live" data-step-live aria-live="polite" set:html={inlineCode(race.note[4])} />
+  <ol class="sr-only">
+    {race.note.map((n, i) => <li data-step-note={i + 1} set:html={inlineCode(n)} />)}
+  </ol>
+  <div class="fig-controls">
+    <button class="fig-btn" type="button" data-play aria-pressed="false"><span data-label>Pause</span></button>
+    <button class="fig-btn" type="button" data-step-prev aria-label="Previous step">←</button>
+    <button class="fig-btn" type="button" data-step-next aria-label="Next step">→</button>
+    <button class="fig-btn" type="button" data-replay>Replay</button>
+  </div>
+  <p class="fig-honesty">Illustrative sequence of "Concurrency-safe state transitions". Timings not to scale; generic states and people.</p>
+</figure>
+
+<script>
+  import '../../scripts/player';
+</script>

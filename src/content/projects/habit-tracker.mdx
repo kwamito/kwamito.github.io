@@ -1,28 +1,64 @@
 ---
-title: "Habit Tracker — Offline, Honest Habit Tracking"
-description: "A personal, offline habit tracker for Android with build and reduce habits, versioned rules that never rewrite history, and a layered architecture around a pure domain core. No account, no server, no analytics."
-problem: "Most habit apps quietly reward silence — a day you never logged counts as a success — and editing a habit's goal retroactively rewrites your past. I wanted a tracker that judges each day honestly, keeps data on the device, and stays correct across double taps, restarts and timezone edge cases."
-impact: "A complete offline habit tracker where every write is idempotent, derived state is always recomputed from raw records, and each day is judged by the rules in force that day — backed by 118 Jest tests and a performance test at 50 habits and 20,000 entries."
-tags: ["React Native", "Expo", "TypeScript", "SQLite", "Android", "Jest"]
+title: Habit Tracker — Offline, Honest Habit Tracking
+description: A personal, offline habit tracker for Android with build and reduce habits, versioned rules that never rewrite history, and a layered architecture around a pure domain core. No account, no server, no analytics.
+problem: Most habit apps quietly reward silence — a day you never logged counts as a success — and editing a habit's goal retroactively rewrites your past. I wanted a tracker that judges each day honestly, keeps data on the device, and stays correct across double taps, restarts and timezone edge cases.
+impact: A complete offline habit tracker where every write is idempotent, derived state is always recomputed from raw records, and each day is judged by the rules in force that day — backed by 118 Jest tests and a performance test at 50 habits and 20,000 entries.
+tags:
+  - React Native
+  - Expo
+  - TypeScript
+  - SQLite
+  - Android
+  - Jest
 order: 5
-role: "Sole developer — personal project"
+role: Sole developer — personal project
 period: "2026"
 metrics:
-  - { value: "118", label: "Jest tests in 11 files, persistence against real SQLite" }
-  - { value: "32 ms", label: "Per save at 50 habits / 20,000 entries (Node)" }
-  - { value: "0", label: "Accounts, servers or analytics" }
-stack: ["Expo SDK 57", "React Native 0.86", "React 19", "TypeScript (strict)", "Expo Router", "expo-sqlite", "Luxon", "Jest"]
+  - value: "118"
+    label: Jest tests in 11 files, persistence against real SQLite
+  - value: 32 ms
+    label: Per save at 50 habits / 20,000 entries (Node)
+  - value: "0"
+    label: Accounts, servers or analytics
+stack:
+  - Expo SDK 57
+  - React Native 0.86
+  - React 19
+  - TypeScript (strict)
+  - Expo Router
+  - expo-sqlite
+  - Luxon
+  - Jest
 screenshots:
-  - src: "/projects/habit-tracker/1-today.jpg"
+  - src: /projects/habit-tracker/1-today.jpg
     alt: "Habit Tracker Today screen: daily progress ring, level and XP, a reduce-habit summary, and habits due this evening with streaks"
-  - src: "/projects/habit-tracker/2-progress.jpg"
+    title: Today
+  - src: /projects/habit-tracker/2-progress.jpg
     alt: "Habit Tracker Progress screen: level and total XP, weekly XP, badges, time tracked, and XP per week over the last eight weeks"
-  - src: "/projects/habit-tracker/3-garden.jpg"
+    title: Progress
+  - src: /projects/habit-tracker/3-garden.jpg
     alt: "Habit Tracker Garden screen: an illustrated garden that grows with level, with unlockable sky decorations"
-  - src: "/projects/habit-tracker/4-habits.jpg"
+    title: Garden
+  - src: /projects/habit-tracker/4-habits.jpg
     alt: "Habit Tracker Habits list: build and reduce habits filtered by type, each with its status and streak"
-  - src: "/projects/habit-tracker/5-habit-calendar.jpg"
+    title: Habits
+  - src: /projects/habit-tracker/5-habit-calendar.jpg
     alt: "Habit Tracker habit details: a 30-day history calendar marking target met, minimum effort and missed days, followed by a day-by-day log"
+    title: Habit calendar
+readFor:
+  - Idempotent operation ids
+  - Versioned rules
+  - Time and DST handled deliberately
+lesson: Most of the hard problems were about history and time, not UI.
+underneath:
+  - k: Correct under contention
+    v: One write queue; operation ids stop double taps duplicating entries
+  - k: History you can trust
+    v: Rules stored as dated revisions; edits never rewrite history
+  - k: Derive, don't store
+    v: XP, badges and streaks recomputed from raw records
+  - k: Safe to change
+    v: 118 tests; clock injected into a pure domain
 ---
 
 

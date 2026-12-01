@@ -1,0 +1,52 @@
+---
+// Hero visual (≥1100px): the record as a block of strata. Closed, it is one Approve button on the
+// surface; hovering it, "Open layers" or the Underneath switch spreads the four layers underneath.
+// Runs on the step player (src/scripts/player.ts): pressing Approve lights each layer in turn,
+// pauses off-screen, and holds still (layers open) under reduced motion. CSS 3D only.
+import '../../styles/hero-visual.css';
+
+const layers = [
+  { i: 3, k: 'API', t: 'checks permission' },
+  { i: 4, k: 'State machine', t: 'S1 → S2 only' },
+  { i: 5, k: 'Row lock', t: 'one writer at a time' },
+  { i: 6, k: 'History', t: 'append-only versions' },
+];
+---
+
+<div class="hv" data-hv-root>
+  <figure class="hv1" data-player data-steps="6" data-ms="1000,800,800,800,800" data-hold="2600" aria-labelledby="hv1-cap">
+    <div class="hv-stage" role="img" aria-label="Illustration: an Approve button on the surface with four layers underneath it: API permission check, state machine, row lock and change history. Pressing it lights each layer in turn.">
+      <div class="hv-tilt" aria-hidden="true">
+        <div class="blk">
+          {layers.slice().reverse().map((l, n) => (
+            <div class="pl pl-sub" style={`--z:${n}`} data-i={l.i}>
+              <span class="pl-face"><span class="pl-k">{l.k.toLowerCase()}</span></span>
+              <span class="tag"><span><b>{l.k}</b>{l.t}</span></span>
+            </div>
+          ))}
+          <div class="pl pl-top" style="--z:4" data-i="2">
+            <span class="pl-face">
+              <span class="rec-k">record 0142</span>
+              <span class="rec-t">Application</span>
+              <span class="rec-chip"><span class="s1">S1 · In review</span><span class="s2">S2 · Approved</span></span>
+              <span class="rec-btn">Approve</span>
+            </span>
+            <span class="tag"><span><b>Surface</b>what a person sees</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="hv-cap" id="hv1-cap">
+      <span><span class="label">Illustrative</span> One button on the surface. Four layers do the work underneath.</span>
+      <span class="hv-ctl">
+        <button type="button" class="ctl" role="switch" aria-checked="false" data-under-toggle>Open layers</button>
+        <button type="button" class="ctl" data-play><span data-label>Play</span></button>
+      </span>
+    </figcaption>
+  </figure>
+</div>
+
+<script>
+  import '../../scripts/player';
+  import '../../scripts/hero';
+</script>

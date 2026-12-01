@@ -29,7 +29,7 @@ for (const post of sorted) {
     />
 
     {allTags.length > 0 && (
-      <div class="mb-12 flex flex-wrap gap-x-4 gap-y-2" role="group" aria-label="Filter posts by tag">
+      <div class="mb-12 flex flex-wrap gap-2" role="group" aria-label="Filter posts by tag">
         <button type="button" class="tag-filter" data-tag="all" aria-pressed="true">All</button>
         {allTags.map((tag) => (
           <button type="button" class="tag-filter" data-tag={tag} aria-pressed="false">{tag}</button>
@@ -76,25 +76,26 @@ for (const post of sorted) {
 
 <style>
   .tag-filter {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.5rem;
-    color: var(--subtle);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font: 500 13px var(--font-mono);
+    color: var(--muted);
     cursor: pointer;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   }
 
   .tag-filter:hover {
     color: var(--fg);
+    border-color: var(--line-strong);
   }
 
   .tag-filter[aria-pressed='true'] {
-    color: var(--fg);
-    text-decoration-color: var(--accent);
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--canvas);
   }
 </style>
 

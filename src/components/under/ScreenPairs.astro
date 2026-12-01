@@ -1,0 +1,45 @@
+---
+// Real app screens, each paired with the stated rule underneath what it shows.
+// Buttons, position, arrow keys and an Inspect view; swipe is optional, never required.
+import { inlineCode } from '../../data/underneath';
+
+interface Shot { src: string; alt: string; title?: string; rules?: string[]; where?: string }
+interface Props { shots: Shot[]; id?: string }
+
+const { shots, id = 'screens' } = Astro.props;
+const paired = shots.some((s) => s.rules?.length);
+---
+
+<section class="pairs" id={id} data-section="Screens" data-tier="s" data-gallery aria-labelledby={`${id}-title`}>
+  <div class="pairs-h">
+    <h2 id={`${id}-title`}>{paired ? 'What you see, and the rule underneath it' : 'Screens'}</h2>
+    <div class="pairs-nav">
+      <button class="ctl" type="button" data-prev aria-label="Previous screen">←</button>
+      <span class="pos" data-pos aria-live="polite">1 / {shots.length}</span>
+      <button class="ctl" type="button" data-next aria-label="Next screen">→</button>
+    </div>
+  </div>
+  <ul class="pair-track" data-track role="list" tabindex="0" aria-label="Screens, use arrow keys or the buttons">
+    {shots.map((s, k) => (
+      <li class:list={['pair', !s.rules?.length && 'solo']} data-slide data-title={s.title ?? `Screen ${k + 1}`}>
+        <div class="see">
+          <img src={s.src} alt={s.alt} width="172" height="373" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" />
+          <p><span>{String(k + 1).padStart(2, '0')} · {s.title ?? `Screen ${k + 1}`}</span><button class="ctl" type="button" data-inspect style="min-height:32px">Inspect</button></p>
+        </div>
+        {s.rules?.length ? (
+          <div class="below">
+            <p class="label">Underneath</p>
+            {s.rules.map((r) => <p class="rule" set:html={inlineCode(r)} />)}
+            {s.where && <p class="src">From the case study › {s.where}</p>}
+          </div>
+        ) : null}
+      </li>
+    ))}
+  </ul>
+  <p class="cap" data-caption></p>
+  <p class="honest">{paired ? 'Pairings are my reading of which stated rule governs what each screen shows; every rule is quoted from the case study. ' : ''}Screens are from the real app.</p>
+</section>
+
+<script>
+  import '../../scripts/gallery';
+</script>

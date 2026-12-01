@@ -1,15 +1,41 @@
 ---
-title: "Cloud Infrastructure & Deployment Pipeline"
+title: Cloud Infrastructure & Deployment Pipeline
 description: "Migrated production services from a traditional VPS setup to managed Google Cloud infrastructure: Cloud Run, Cloud SQL, Secret Manager, and automated CI/CD with GitHub Actions."
-problem: "Production services were running on manually managed VPS instances with no repeatable deployment process, no secrets management, and no ability to scale under load. Deployments were stressful, manual, and error-prone."
-impact: "All services run on GCP with automated deployments, managed database, proper secrets handling, and the ability to scale horizontally. Deployments went from a 30-minute manual process to a 5-minute automated pipeline triggered by a Git push."
-tags: ["GCP", "Cloud Run", "Cloud SQL", "Docker", "GitHub Actions", "Secret Manager", "Cloud Storage"]
+problem: Production services were running on manually managed VPS instances with no repeatable deployment process, no secrets management, and no ability to scale under load. Deployments were stressful, manual, and error-prone.
+impact: All services run on GCP with automated deployments, managed database, proper secrets handling, and the ability to scale horizontally. Deployments went from a 30-minute manual process to a 5-minute automated pipeline triggered by a Git push.
+tags:
+  - GCP
+  - Cloud Run
+  - Cloud SQL
+  - Docker
+  - GitHub Actions
+  - Secret Manager
+  - Cloud Storage
 order: 3
-role: "Lead Backend Engineer"
+role: Lead Backend Engineer
 metrics:
-  - { value: "30 → 5 min", label: "Deploy time, manual to automated" }
-  - { value: "<2 min", label: "Docker image builds" }
-stack: ["Cloud Run", "Cloud SQL", "Secret Manager", "Cloud Storage", "Artifact Registry", "Docker", "GitHub Actions"]
+  - value: 30 → 5 min
+    label: Deploy time, manual to automated
+  - value: <2 min
+    label: Docker image builds
+stack:
+  - Cloud Run
+  - Cloud SQL
+  - Secret Manager
+  - Cloud Storage
+  - Artifact Registry
+  - Docker
+  - GitHub Actions
+readFor:
+  - Revision-based rollback
+  - Backwards-compatible migrations
+  - Least-privilege IAM
+lesson: Infrastructure work is mostly about removing yourself from the critical path.
+underneath:
+  - k: Fast where it matters
+    v: Deploys from 30 minutes by hand to 5 automated
+  - k: Safe to change
+    v: Immutable revisions; rollback routes traffic back
 ---
 
 {/* TODO: add `period` to frontmatter (e.g. period: "2023 — 2024") — not stated anywhere yet, so it is omitted. */}

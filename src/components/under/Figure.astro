@@ -1,0 +1,45 @@
+---
+// A step figure from src/data/underneath.ts. Static by default; the reader can step
+// through it or play it. Used inside case-study MDX as <Figure name="…" />.
+import { figures, inlineCode } from '../../data/underneath';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const f = figures[name];
+if (!f) throw new Error(`Unknown figure "${name}"`);
+const n = f.steps.length + (f.branch ? 1 : 0);
+const id = `fig-${name}`;
+---
+
+<figure class="fig" id={id} data-player data-autoplay="false" data-loop="false" data-steps={n} data-ms={Array(n).fill(1100).join(',')} data-hold="1400">
+  <figcaption class="fig-head"><span class="fig-num">Figure</span> <span>{f.title}</span></figcaption>
+  <ol class="fig-flow" role="list">
+    {f.steps.map((s, i) => (
+      <li class="fig-step" data-i={i + 1}>
+        <span class="fig-k"><span class="fig-n">{i + 1}</span>{s.k}</span>
+        <span class="fig-d" data-step-note={i + 1} set:html={inlineCode(s.d)} />
+      </li>
+    ))}
+  </ol>
+  {f.branch && (
+    <div class="fig-branch" data-i={n}>
+      <span class="fig-k">{f.branch.k}</span>
+      <span class="fig-d" data-step-note={n} set:html={inlineCode(f.branch.d)} />
+    </div>
+  )}
+  <div class="fig-controls" role="group" aria-label={`${f.title}: controls`}>
+    <button type="button" class="fig-btn" data-play aria-pressed="false"><span data-label>Play</span></button>
+    <button type="button" class="fig-btn" data-step-prev aria-label="Previous step">←</button>
+    <button type="button" class="fig-btn" data-step-next aria-label="Next step">→</button>
+    <button type="button" class="fig-btn" data-replay>Replay</button>
+    <p class="fig-live" data-step-live aria-live="polite"></p>
+  </div>
+  <p class="fig-honesty">{f.honesty}</p>
+</figure>
+
+<script>
+  import '../../scripts/player';
+</script>

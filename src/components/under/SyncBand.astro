@@ -1,0 +1,74 @@
+---
+// Signature band: one click on the surface, and what has to go right underneath.
+// Three scenarios (happy path, not allowed, background failure), each a step player.
+import { scenarios, inlineCode } from '../../data/underneath';
+
+const RES = { ok: '✓', fail: '✕', stop: '■', retry: '↻', park: '⚑', branch: '↳' } as const;
+const strip = (s: string) => s.replace(/<[^>]+>/g, '');
+const ms = (n: number, commit: number) => Array.from({ length: n - 1 }, (_, i) => (i === commit - 2 ? 1900 : 1500)).join(',');
+---
+
+<section class="band" aria-labelledby="sync-title">
+  <div class="wrap sync-wrap">
+    <div class="sync-head">
+      <h2 id="sync-title">One click on the surface. Everything that has to go right underneath.</h2>
+      <div class="scen" role="group" aria-label="Scenario">
+        {scenarios.map((sc, i) => (
+          <button type="button" data-scen={sc.key} aria-pressed={i === 0 ? 'true' : 'false'}>{sc.label}</button>
+        ))}
+        <span class="scen-q">What if it fails?</span>
+      </div>
+    </div>
+
+    {scenarios.map((sc, i) => (
+      <figure
+        class="sync"
+        id={`sync-${sc.key}`}
+        data-scenario={sc.key}
+        data-player
+        data-steps={sc.steps.length}
+        data-ms={ms(sc.steps.length, sc.commit)}
+        data-hold="3000"
+        data-commit={sc.commit}
+        data-final={sc.final}
+        hidden={i !== 0}
+      >
+        <div class="mock" aria-hidden="true">
+          <p class="mk-top"><span>record · R-1</span><span>staff view</span></p>
+          <h3>Request awaiting your approval</h3>
+          <span class="mk-state" data-mk-state>state S1</span>
+          <div class="mk-row">
+            <span class="mk-btn">Approve</span>
+            <span class="mk-status" data-step-live set:html={sc.status[sc.status.length - 1]} />
+          </div>
+          <p class="mk-note">What the person sees. Generic screen; not the programme's.</p>
+        </div>
+        <ol class="sr-only">
+          {sc.status.map((s, k) => <li data-step-note={k + 1}>{strip(s)}</li>)}
+        </ol>
+        <ol class="steps" role="list" aria-label={`What the backend does: ${sc.label}`}>
+          {sc.steps.map((s, k) => (
+            <li class="step" data-i={k + 1} data-r={s.r}>
+              <span class="sn">{k + 1}</span>
+              <span class="sk">{s.k}</span>
+              <span class="sd" set:html={inlineCode(s.d)} />
+              <span class="res" aria-hidden="true">{RES[s.r]}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="sync-ctl" role="group" aria-label="Animation controls">
+          <button class="ctl" type="button" data-play aria-pressed="false"><span data-label>Pause</span></button>
+          <button class="ctl" type="button" data-replay>Replay</button>
+          <div class="nums" role="group" aria-label="Go to step">
+            {sc.steps.map((_, k) => <button type="button" data-step-to={k + 1} aria-label={`Step ${k + 1}`}>{k + 1}</button>)}
+          </div>
+        </div>
+        <p class="sync-honest">{sc.honesty}</p>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<script>
+  import '../../scripts/player';
+</script>

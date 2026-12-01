@@ -9,6 +9,11 @@ export default defineConfig({
   output: 'static',
   // GitHub Pages serves /foo/ and 301s /foo → /foo/; match it so canonicals and links never redirect.
   trailingSlash: 'always',
+  // /experience and /skills were folded into /about in the Underneath redesign (Nov 2026).
+  redirects: {
+    '/experience/': '/about/#experience',
+    '/skills/': '/about/#skills',
+  },
   markdown: {
     shikiConfig: {
       // Dual themes: colours are emitted as --shiki-light / --shiki-dark CSS

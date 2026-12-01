@@ -105,8 +105,8 @@
    ---------------------------------------------------------------- */
 .prose-content pre {
   position: relative;
-  background: var(--sunken) !important;
-  border: 1px solid var(--line);
+  background: var(--sub) !important;
+  border: 1px solid var(--sub-line);
   border-radius: 0.5rem;
   padding: 1.125rem 1.25rem;
   overflow-x: auto;
@@ -121,16 +121,12 @@
   border: 0;
   padding: 0;
   font-size: inherit;
-  color: var(--fg);
+  color: var(--sub-fg);
 }
 
+/* Code is "underneath" material: always on the substrate, always the dark token set. */
 .prose-content pre.astro-code,
 .prose-content pre.astro-code span {
-  color: var(--shiki-light);
-}
-
-.dark .prose-content pre.astro-code,
-.dark .prose-content pre.astro-code span {
   color: var(--shiki-dark);
 }
 
@@ -149,7 +145,7 @@
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--subtle);
+  color: var(--amber);
   pointer-events: none;
 }
 
@@ -256,3 +252,18 @@
   border-top: 1px solid var(--line);
   margin: 2.5rem 0;
 }
+
+/* ----------------------------------------------------------------
+   Underneath sections: prose on the substrate
+   ---------------------------------------------------------------- */
+.under-sec .prose-content { color: var(--sub-muted); padding: 0 22px 20px; max-width: 48rem; }
+.under-sec .prose-content strong, .under-sec .prose-content a { color: var(--sub-fg); }
+.under-sec .prose-content code { background: var(--sub-2); border-color: var(--sub-line); color: var(--sub-fg); }
+.under-sec .prose-content li::marker { color: var(--amber); }
+.under-sec .u-intro.prose-content { padding: 0 22px 14px; }
+
+/* Figures and the race carry their own list and spacing rules. */
+.prose-content .fig, .prose-content .race { margin: 18px 0 8px; }
+.prose-content :is(.fig, .race, .steps) :is(ol, ul) { padding-left: 0; margin: 0; }
+.prose-content :is(.fig, .race, .steps) li { list-style: none; padding-left: 0; margin: 0; }
+.prose-content .fig figcaption { margin-top: 0; }

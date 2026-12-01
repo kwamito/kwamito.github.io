@@ -1,0 +1,62 @@
+---
+// A project as two strata: what it does and what changed (surface), and the engineering
+// decisions underneath it (a folded strip opened by the Underneath switch).
+import type { CollectionEntry } from 'astro:content';
+import UnderStrip from './UnderStrip.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+  lead?: boolean;
+}
+
+const { project, index, lead = false } = Astro.props;
+const p = project.data;
+const href = `/projects/${project.id}/`;
+const num = String(index).padStart(2, '0');
+const personal = (p.role ?? '').toLowerCase().includes('personal project');
+const kicker = lead ? `${num} · Professional, anonymised` : num;
+const thumb = !lead && p.screenshots?.[0];
+const metrics = lead ? p.metrics : p.metrics.slice(0, 1);
+const short = p.title.split(' — ')[0];
+---
+
+<article class:list={['stratum', lead && 'wide']} data-project={project.id}>
+  <div class="st-top" data-card>
+    <p class="st-k"><span>{kicker}</span><span>{p.role}{p.period ? ` · ${p.period}` : ''}</span></p>
+    <div class:list={[thumb && 'pthumb']}>
+      {thumb && <img src={thumb.src} alt="" width="84" height="182" loading="lazy" decoding="async" />}
+      <div>
+        <h3 style={`view-transition-name: project-${project.id}; view-transition-class: title-morph`}>
+          <a href={href} data-card-link>{p.title}</a>
+        </h3>
+        {lead && <p class="desc">{p.description}</p>}
+        <p class="outc"><b>What changed.</b> {p.impact}</p>
+      </div>
+    </div>
+    {metrics.length > 0 && (
+      <dl class:list={['st-metrics', !lead && 'one']}>
+        {metrics.map((m) => (
+          <div><dt><span>{m.label}</span></dt><dd><b>{m.value}</b></dd></div>
+        ))}
+      </dl>
+    )}
+  </div>
+  {p.underneath.length > 0 && (
+    <UnderStrip
+      summary={p.readFor.join(' · ')}
+      rows={p.underneath}
+      note={`Each line restates the ${short} case study${personal ? '' : '; client details withheld'}.`}
+    />
+  )}
+</article>
+
+<style>
+  .st-metrics dd { margin: 0; }
+  .st-metrics dt { order: 2; }
+  .st-metrics div { display: flex; flex-direction: column; }
+</style>
+
+<script>
+  import '../../scripts/card-click';
+</script>

@@ -23,8 +23,25 @@ const projects = defineCollection({
     links: z
       .array(z.object({ label: z.string(), href: z.url().or(z.string().startsWith('/')) }))
       .default([]),
-    /** Optional screenshots (e.g. mobile screens), served from public/. */
-    screenshots: z.array(z.object({ src: z.string().startsWith('/'), alt: z.string() })).optional(),
+    /** Optional screenshots (e.g. mobile screens), served from public/.
+     *  `rules` are the stated rules underneath what the screen shows (quoted from the body). */
+    screenshots: z
+      .array(
+        z.object({
+          src: z.string().startsWith('/'),
+          alt: z.string(),
+          title: z.string().optional(),
+          rules: z.array(z.string()).optional(),
+          where: z.string().optional(),
+        }),
+      )
+      .optional(),
+    /** Three short phrases naming what the case study is worth reading for. */
+    readFor: z.array(z.string()).default([]),
+    /** The first sentence of "What I Learned", used as the project's lesson. */
+    lesson: z.string().optional(),
+    /** Engineering decisions shown in the card's Underneath strip; each restates the body. */
+    underneath: z.array(z.object({ k: z.string(), v: z.string() })).default([]),
   }),
 });
 

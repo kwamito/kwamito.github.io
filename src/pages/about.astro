@@ -1,130 +1,147 @@
 ---
 import Layout from '../components/layout/Layout.astro';
-import SectionHeading from '../components/ui/SectionHeading.astro';
-import ClosingLine from '../components/ui/ClosingLine.astro';
+import UnderStrip from '../components/under/UnderStrip.astro';
 import { site } from '../config/site';
 import { compact } from '../lib/compact';
+import { intro, about, background, values, role, skills } from '../data/profile';
 
-interface Fact {
-  label: string;
-  value: string;
-  mono?: boolean;
-}
-
-const values = [
-  {
-    title: 'Reliability over cleverness',
-    body: 'The most important property of a production system is that it works — consistently, predictably, even at 2am on a public holiday. I design for the failure modes first.',
-  },
-  {
-    title: 'Observability from day one',
-    body: 'A system you cannot see is a system you cannot trust. Logging, structured errors and monitoring are part of the design, not afterthoughts.',
-  },
-  {
-    title: 'Simple architectures that scale',
-    body: 'The right tool is usually the boring tool. I reach for complexity only when simplicity has run out of room.',
-  },
-  {
-    title: 'Documentation is part of the work',
-    body: 'A well-documented API and a clear README are a form of respect for the people who come after you — including future you.',
-  },
-];
-
+type Fact = { label: string; value: string; mono?: boolean };
 const facts = compact<Fact>([
   site.location && { label: 'Location', value: site.location },
-  { label: 'Role', value: 'Lead Backend Engineer, Effect Studios' },
+  { label: 'Role', value: `${role.title}, ${role.company}` },
   { label: 'Primary stack', value: 'Python · Django · PostgreSQL · GCP', mono: true },
   { label: 'Interests', value: 'Distributed systems, API design, performance' },
   site.availability && { label: 'Open to', value: site.availability },
   { label: 'Languages', value: 'English, Twi' }, // TODO: update
 ]);
-
-// Body copy for the reading sections. Not using .prose-content here:
-// its paragraph margins doubled up with space-y and left uneven gaps.
-const body = 'space-y-5 text-body-lg text-muted';
-const h2 = 'text-heading text-fg mb-6';
+const jump = [
+  { href: '#how-i-work', label: 'How I work' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#background', label: 'Background' },
+];
 ---
 
 <Layout
   title="About"
-  description="Nana Kwame Oparrey Kuhney, Lead Backend Engineer based in Ghana. How I got here, how I work, and what I believe about building software."
+  description="Nana Kwame Oparrey Kuhney, Lead Backend Engineer based in Ghana. Experience, skills, how I work, and what I believe about building software."
 >
-  <div class="wrap-narrow">
-    <header class="pt-16 md:pt-24 animate-fade-up">
-      <SectionHeading
-        as="h1"
-        label="About"
-        title="Building software in Ghana, for the world."
-        subtitle="I'm Nana Kwame Oparrey Kuhney, a lead backend engineer based in Accra. I design and build the parts of software systems that people don't see but depend on every day."
-        class="mb-12"
-      />
+  <div class="wrap page">
+    <header class="head">
+      <p class="label">About</p>
+      <h1 class="text-title">Building software in Ghana, for the world.</h1>
+      <p class="lede">{intro}</p>
+      <nav class="jump" aria-label="On this page">
+        {jump.map((j) => <a class="tlink" href={j.href}>{j.label}</a>)}
+      </nav>
     </header>
 
-    <section class="border-t border-line py-16 animate-fade-up anim-delay-100">
-      <h2 class={h2}>Who I am</h2>
-      <div class={body}>
-        <p>
-          I work on APIs, data systems and cloud infrastructure. That has meant approval workflows that keep a full change history, reporting queries brought down from minutes to under half a second, and the deploy pipelines that ship them.
-        </p>
-        <p>
-          I'm Lead Backend Engineer at <strong class="font-medium text-fg">Effect Studios Limited</strong>, where I own the backend architecture and production operations for several platforms — including the backend for a scholarship programme, which runs the whole award lifecycle for applicants and 12 staff roles.
-        </p>
-        <p>
-          Outside work I build local-first Android apps for the same conditions: Stash, an offline-first budgeting app built for Ghana, and a habit tracker built around idempotent writes. Building for West African infrastructure and its network conditions has sharpened my instincts for systems that hold up in the real world.
-        </p>
+    <section class="sec" aria-labelledby="who">
+      <div class="cols">
+        <div>
+          <h2 class="h" id="who">Who I am</h2>
+          <div class="body">{about.map((t) => <p>{t}</p>)}</div>
+        </div>
+        <dl class="copyrows facts">
+          {facts.map((f) => (
+            <div class="copyrow"><dt>{f.label}</dt><dd class:list={[f.mono && 'mono']}>{f.value}</dd></div>
+          ))}
+        </dl>
       </div>
     </section>
 
-    <section class="border-t border-line py-16">
-      <h2 class={h2}>How I work</h2>
-      <p class={body}>
-        Good engineering is a discipline, not a talent. It shows up in what you prioritise before the system breaks, not after.
-      </p>
-      <ol class="mt-8 border-t border-line">
+    <section class="sec" id="how-i-work" aria-labelledby="how-title">
+      <h2 class="h" id="how-title">How I work</h2>
+      <p class="body">Good engineering is a discipline, not a talent. It shows up in what you prioritise before the system breaks, not after.</p>
+      <ol class="values" role="list">
         {values.map((v, i) => (
-          <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-line py-5 last:border-b-0">
-            <span class="font-mono text-xs text-subtle tabular pt-1">{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <h3 class="font-semibold text-fg">{v.title}</h3>
-              <p class="mt-1 text-muted leading-relaxed">{v.body}</p>
-            </div>
+          <li>
+            <span class="label tabular">{String(i + 1).padStart(2, '0')}</span>
+            <div><h3>{v.title}</h3><p>{v.body}</p></div>
           </li>
         ))}
       </ol>
     </section>
 
-    <section class="border-t border-line py-16">
-      <h2 class={h2}>Background</h2>
-      <div class={body}>
-        <p>
-          I learned to build software by building it — personal projects, then freelance work, then production responsibility at a company where the stakes were real and the margin for error was narrow.
-        </p>
-        <p>
-          That gave me an early understanding of what it means for a system to fail in production, and the habit of designing so it doesn't. I've debugged slow queries at midnight and traced failures through distributed logs.
-        </p>
-      </div>
+    <section class="sec" id="experience" aria-labelledby="exp-title">
+      <h2 class="h" id="exp-title">Experience</h2>
+      <article class="stratum">
+        <div class="st-top">
+          <p class="st-k"><span class="tabular">{role.period}</span><span>{role.type} · {role.location}</span></p>
+          <h3>{role.title}</h3>
+          <p class="desc">{role.company}</p>
+          <ul class="hl" role="list">{role.highlights.slice(0, 5).map((h) => <li>{h}</li>)}</ul>
+        </div>
+        <UnderStrip
+          summary="Monitoring, security practice, standards and mentoring"
+          label="More"
+          rows={role.highlights.slice(5).map((v, i) => ({ k: ['Observability', 'Security', 'Standards', 'Mentoring'][i], v }))}
+          note={`Stack: ${role.stack.join(' · ')}`}
+        />
+      </article>
     </section>
 
-    <section class="border-t border-line py-16">
-      <h2 class={h2}>Outside of work</h2>
-      {/* TODO: Add a few personal details here — hobbies, interests, etc. */}
-      <p class={body}>
-        I read widely on distributed systems, database internals and API design. The best engineers are also good writers — clarity of thought and clarity of communication are the same skill.
-      </p>
-    </section>
-
-    <section class="border-t border-line py-16">
-      <h2 class="eyebrow mb-4">Quick facts</h2>
-      <dl class="border-t border-line">
-        {facts.map(({ label, value, mono }) => (
-          <div class="grid gap-x-6 gap-y-1 border-b border-line py-3 sm:grid-cols-[9rem_1fr]">
-            <dt class="font-mono text-xs text-subtle sm:pt-0.5">{label}</dt>
-            <dd class={`text-sm text-fg ${mono ? 'font-mono' : ''}`}>{value}</dd>
+    <section class="sec" id="skills" aria-labelledby="skills-title">
+      <h2 class="h" id="skills-title">Skills</h2>
+      <p class="body">Grouped by what I use them for.</p>
+      <dl class="skills">
+        {skills.map((s) => (
+          <div>
+            <dt>{s.title}</dt>
+            <dd><p>{s.use}</p><p class="tools">{s.tools.join(' · ')}</p></dd>
           </div>
         ))}
       </dl>
     </section>
 
-    <ClosingLine lead="Want to talk about a role or a system?" />
+    <section class="sec" id="background" aria-labelledby="bg-title">
+      <div class="cols">
+        <div>
+          <h2 class="h" id="bg-title">Background</h2>
+          <div class="body">{background.map((t) => <p>{t}</p>)}</div>
+        </div>
+        <div>
+          <h2 class="h">Outside of work</h2>
+          {/* TODO: Add a few personal details here — hobbies, interests, etc. */}
+          <div class="body"><p>I read widely on distributed systems, database internals and API design. The best engineers are also good writers — clarity of thought and clarity of communication are the same skill.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec closing">
+      <p class="text-heading">Want to talk about a role or a system?</p>
+      <p><a class="btn btn-primary" href="/contact/">Get in touch</a> <a class="tlink" href="/projects/">Read the case studies →</a></p>
+    </section>
   </div>
 </Layout>
+
+<style>
+  .page { padding-block: 44px 24px; }
+  .head { max-width: 48rem; padding-bottom: 12px; }
+  .head h1 { margin: 10px 0 0; }
+  .lede { margin: 16px 0 0; font-size: 18.5px; line-height: 1.6; color: var(--muted); }
+  .jump { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .h { margin: 0 0 14px; font: 600 24px/1.2 var(--font-sans); letter-spacing: -0.015em; }
+  .body { color: var(--muted); font-size: 17px; line-height: 1.65; max-width: 44rem; }
+  .body p { margin: 0 0 14px; }
+  .facts { align-self: start; }
+  .facts .copyrow { grid-template-columns: 7.5rem minmax(0, 1fr); }
+  .facts dd.mono { font: 400 14px var(--font-mono); }
+  .values { list-style: none; padding: 0; margin: 20px 0 0; border-top: 1px solid var(--line); }
+  .values li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .values .label { padding-top: 3px; }
+  .values h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .values p { margin: 4px 0 0; color: var(--muted); line-height: 1.6; }
+  .hl { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 52rem; }
+  .hl li { position: relative; padding-left: 20px; line-height: 1.55; }
+  .hl li::before { content: ''; position: absolute; left: 0; top: .78em; width: 10px; height: 1px; background: var(--line-strong); }
+  .skills { margin: 20px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .skills > div { display: grid; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 760px) { .skills > div { grid-template-columns: 14rem minmax(0, 1fr); } }
+  .skills dt { font-weight: 600; }
+  .skills dd { margin: 0; }
+  .skills dd p { margin: 0; color: var(--muted); line-height: 1.55; }
+  .skills .tools { margin-top: 6px; font: 400 13px/1.6 var(--font-mono); color: var(--subtle); }
+  .closing p { margin: 0; }
+  .closing p + p { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+</style>

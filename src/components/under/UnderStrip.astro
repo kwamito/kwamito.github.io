@@ -1,0 +1,28 @@
+---
+// A folded engineering note: summary line on the substrate, rows underneath.
+// Opened or folded by the Underneath switch; always present in the DOM.
+import { inlineCode } from '../../data/underneath';
+
+interface Props {
+  summary: string;
+  rows: { k: string; v: string }[];
+  note?: string;
+  label?: string;
+}
+
+const { summary, rows, note, label = 'Underneath' } = Astro.props;
+---
+
+<details class="under">
+  <summary>
+    <span class="ul">{label}</span>
+    <span class="ut">{summary}</span>
+    <span class="uc" aria-hidden="true"></span>
+  </summary>
+  <div class="u-body">
+    {rows.map((r) => (
+      <div class="u-row"><span class="k">{r.k}</span><span class="v" set:html={inlineCode(r.v)} /></div>
+    ))}
+    {note && <p class="u-note">{note}</p>}
+  </div>
+</details>

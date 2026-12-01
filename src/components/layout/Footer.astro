@@ -1,7 +1,6 @@
 ---
 import { site, displayUrl } from '../../config/site';
 import { compact } from '../../lib/compact';
-import StatusDot from '../ui/StatusDot.astro';
 
 const year = new Date().getFullYear();
 const tzLabel =
@@ -17,60 +16,59 @@ const links = compact([
 ]);
 ---
 
-<footer class="border-t border-line mt-8">
-  <div class="wrap py-14 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+<footer class="foot">
+  <div class="wrap foot-grid">
     <div>
-      <p class="font-semibold tracking-tight text-fg">{site.shortName}</p>
-      <p class="mt-1 text-sm text-muted">{site.role} · {site.location}</p>
-      <p class="mt-5 inline-flex items-center gap-2 text-sm text-muted">
-        <StatusDot live />
-        {site.availability}
-      </p>
+      <p class="foot-name">{site.shortName}</p>
+      <p>{site.role} · {site.location}</p>
+      <p class="foot-avail">{site.availability}</p>
     </div>
-
     <div>
-      <p class="eyebrow mb-3">Elsewhere</p>
-      <ul class="space-y-2 text-sm" role="list">
+      <p class="label">Elsewhere</p>
+      <ul role="list">
         {links.map(({ label, href, external }) => (
           <li>
-            <a
-              href={href}
-              class="link text-muted hover:text-fg"
-              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            >
-              {label}{external && <span class="text-subtle" aria-hidden="true"> ↗</span>}
+            <a class="tlink" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+              {label}{external && <span aria-hidden="true"> ↗</span>}
             </a>
           </li>
         ))}
-        <li><a href="/contact/" class="link text-muted hover:text-fg">Contact</a></li>
+        <li><a class="tlink" href="/contact/">Contact</a></li>
       </ul>
     </div>
-
     <div>
-      <p class="eyebrow mb-3">Local time</p>
-      <p class="font-mono text-sm text-fg tabular">
-        <time id="local-time" data-tz={site.timeZone}>—</time>{" "}<span class="text-subtle">{tzLabel}</span>
-      </p>
-      <p class="mt-1 text-sm text-muted">{site.location}</p>
+      <p class="label">Local time</p>
+      <p class="foot-time"><time id="local-time" data-tz={site.timeZone}>—</time> <span>{tzLabel}</span></p>
+      <p>{site.location}</p>
     </div>
   </div>
-
-  <div class="wrap pb-10">
-    <div class="pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-subtle">
-      <p>&copy; {year} {site.name}</p>
-      <p>Built with Astro. Deployed as static files.</p>
-    </div>
+  <div class="wrap foot-base">
+    <p>&copy; {year} {site.name}</p>
+    <p>Built with Astro. Deployed as static files.</p>
   </div>
 </footer>
+
+<style>
+  .foot { border-top: 1px solid var(--line); margin-top: 24px; }
+  .foot-grid { display: grid; gap: 28px; padding-block: 44px; }
+  @media (min-width: 768px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+  .foot p { margin: 0; font-size: 14px; color: var(--muted); }
+  .foot .label { margin-bottom: 8px; }
+  .foot-name { color: var(--fg) !important; font-weight: 600; font-size: 16px !important; }
+  .foot-avail { margin-top: 12px !important; }
+  .foot-avail::before { content: '● '; color: var(--accent); }
+  .foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+  .foot .tlink { font-weight: 400; font-size: 14px; color: var(--muted); }
+  .foot-time { font-family: var(--font-mono); color: var(--fg) !important; }
+  .foot-time span { color: var(--subtle); }
+  .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 18px 32px; border-top: 1px solid var(--line); }
+  .foot-base p { font: 400 12px var(--font-mono); color: var(--subtle); }
+</style>
 
 <script>
   const el = document.getElementById('local-time');
   if (el) {
-    const fmt = new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: el.dataset.tz,
-    });
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: el.dataset.tz });
     const tick = () => (el.textContent = fmt.format(new Date()));
     tick();
     setInterval(tick, 30_000);

@@ -1,0 +1,108 @@
+---
+// The Formspree form. Rendered only when site.formspreeId is set.
+import { site } from '../../config/site';
+
+const labelClass = 'block font-mono text-xs text-subtle mb-1.5';
+const inputClass =
+  'w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle transition-colors hover:border-line-strong focus:border-line-strong';
+---
+
+    {site.formspreeId && (
+      <section class="mt-10 border-t border-line pt-10">
+          <h2 class="text-heading text-fg mb-2">Send a message</h2>
+          <p class="mb-8 text-muted">I reply within a couple of days.</p>
+
+          <div id="form-success" class="hidden mb-6 rounded-lg bg-accent-soft px-4 py-3 text-sm text-fg" role="status" aria-live="polite">
+            <span class="font-medium">Message sent.</span> I'll be in touch shortly.
+          </div>
+          <div id="form-error" class="hidden mb-6 rounded-lg border border-line-strong bg-sunken px-4 py-3 text-sm text-fg" role="alert">
+            <span class="font-medium">Something went wrong.</span>
+            {site.email ? <> Try again, or email <a href={`mailto:${site.email}`} class="link">{site.email}</a>.</> : ' Please try again.'}
+          </div>
+
+          <form id="contact-form" action={`https://formspree.io/f/${site.formspreeId}`} method="POST" class="space-y-5">
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="name" class={labelClass}>Name</label>
+                <input id="name" name="name" type="text" required autocomplete="name" class={inputClass} />
+              </div>
+              <div>
+                <label for="email" class={labelClass}>Email</label>
+                <input id="email" name="email" type="email" required autocomplete="email" class={inputClass} />
+              </div>
+            </div>
+            <div>
+              <label for="subject" class={labelClass}>Subject <span class="text-subtle">(optional)</span></label>
+              <input id="subject" name="subject" type="text" class={inputClass} />
+            </div>
+            <div>
+              <label for="message" class={labelClass}>Message</label>
+              <textarea
+                id="message"
+                name="message"
+                required
+                minlength="10"
+                rows="6"
+                placeholder="What are you building, and where do you need help?"
+                class={`${inputClass} resize-y`}
+              ></textarea>
+            </div>
+            {/* Honeypot: Formspree drops submissions that fill this in. */}
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+            <button
+              id="submit-btn"
+              type="submit"
+              class="btn btn-primary disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Send message
+            </button>
+          </form>
+      </section>
+    )}
+
+
+<script>
+  function initContactForm() {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const btn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+    const success = document.getElementById('form-success');
+    const error = document.getElementById('form-error');
+
+    if (!form) return;
+
+    // Native constraint validation runs before this fires, so only valid forms get here.
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      success?.classList.add('hidden');
+      error?.classList.add('hidden');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+      }
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (res.ok) {
+          success?.classList.remove('hidden');
+          form.reset();
+        } else {
+          error?.classList.remove('hidden');
+        }
+      } catch {
+        error?.classList.remove('hidden');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Send message';
+        }
+      }
+    });
+  }
+
+  initContactForm();
+</script>

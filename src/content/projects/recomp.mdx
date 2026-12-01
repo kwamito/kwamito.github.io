@@ -1,29 +1,81 @@
 ---
-title: "Recomp — An Offline-First Tracker for Body Recomposition"
+title: Recomp — An Offline-First Tracker for Body Recomposition
 description: "An Android app for one person training at home: food, training, recovery, body measurements and a weekly review on one phone. No account and no server; the records live in SQLite on the device."
 problem: "Progress in body recomposition shows up slowly and across several records: food, training, sleep, weight, waist and photos. A tracker for it has to connect them, label estimates as estimates and leave unknown values unknown. It also has to keep health records and photos on the phone, with no account and no server."
-impact: "Recomp covers food, training, recovery, measurements, private photos and a weekly review in one Android app that works offline. Every write goes through one serial queue, past records are versioned rather than edited, and 429 Jest tests pin the rules and their wording. The schema is at version 12, and an older backup is migrated forward before it replaces anything."
-tags: ["React Native", "Expo", "TypeScript", "SQLite", "Android", "Kotlin", "Jest"]
+impact: Recomp covers food, training, recovery, measurements, private photos and a weekly review in one Android app that works offline. Every write goes through one serial queue, past records are versioned rather than edited, and 429 Jest tests pin the rules and their wording. The schema is at version 12, and an older backup is migrated forward before it replaces anything.
+tags:
+  - React Native
+  - Expo
+  - TypeScript
+  - SQLite
+  - Android
+  - Kotlin
+  - Jest
 order: 6
-role: "Sole developer — personal project"
+role: Sole developer — personal project
 period: "2026"
 metrics:
-  - { value: "429", label: "Jest tests in 57 files: 328 domain, 100 database, 1 performance" }
-  - { value: "12", label: "SQLite schema versions; an older backup is migrated forward on restore" }
-  - { value: "0", label: "Accounts or Recomp servers — records stay on the phone" }
-stack: ["Expo SDK 57", "React Native 0.86.3", "TypeScript 6.0", "expo-sqlite 57.0", "Kotlin with Tink 1.23", "Jest 29.7"]
+  - value: "429"
+    label: "Jest tests in 57 files: 328 domain, 100 database, 1 performance"
+  - value: "12"
+    label: SQLite schema versions; an older backup is migrated forward on restore
+  - value: "0"
+    label: Accounts or Recomp servers — records stay on the phone
+stack:
+  - Expo SDK 57
+  - React Native 0.86.3
+  - TypeScript 6.0
+  - expo-sqlite 57.0
+  - Kotlin with Tink 1.23
+  - Jest 29.7
 links: []
 screenshots:
-  - src: "/projects/recomp/1-home.jpg"
+  - src: /projects/recomp/1-home.jpg
     alt: "The Diary for Friday 27 November with demo data: a week strip with logged days marked, then an Energy card showing 1,021 kcal left now, 1,279 of 2,300 kcal eaten, 761 kcal planned but not counted yet, a bar split into breakfast, lunch and a dashed planned part, and protein at 70 of 150 g."
-  - src: "/projects/recomp/2-log-food.jpg"
-    alt: "Logging three large fried eggs for dinner. The food is labelled with its USDA FoodData Central source and ID, the amount is set by count on a ruler in quarters, and an Impact on today card shows plus 270 kcal, leaving 751 kcal."
-  - src: "/projects/recomp/3-weekly-review.jpg"
-    alt: "The weekly review for 16 to 22 November. The food log was complete on 5 of 7 days, the calorie average is 2,069 kcal over those 5 days, and the day-by-day table lists Wednesday 18 November as left out because it was not marked complete."
-  - src: "/projects/recomp/4-progress.jpg"
+    title: Diary
+    rules:
+      - Screens never recompute a rule; they take numbers and sentences from copy helpers such as `calculateBudget`.
+      - Today's date comes from `useToday()`, checked every 30 seconds and when the app returns to the foreground.
+    where: Architecture › Pure rules apart from storage
+  - src: /projects/recomp/2-log-food.jpg
+    alt: Logging three large fried eggs for dinner. The food is labelled with its USDA FoodData Central source and ID, the amount is set by count on a ruler in quarters, and an Impact on today card shows plus 270 kcal, leaving 751 kcal.
+    title: Logging food
+    rules:
+      - Foods are versioned, and a logged item keeps its own name and nutrient snapshot.
+    where: Architecture › Versions instead of edits
+  - src: /projects/recomp/3-weekly-review.jpg
+    alt: The weekly review for 16 to 22 November. The food log was complete on 5 of 7 days, the calorie average is 2,069 kcal over those 5 days, and the day-by-day table lists Wednesday 18 November as left out because it was not marked complete.
+    title: Weekly review
+    rules:
+      - Calories are averaged only over days marked complete with every figure known, and each day left out is listed with the reason.
+    where: Technical Highlights › Integer thousandths and one rounding rule
+  - src: /projects/recomp/4-progress.jpg
     alt: "The Progress tab: a phase card for week 4 of 13 of recomposition, then Changes together, with the weight 7-day average falling from 84.6 to 82.5 kg, waist readings from 92 to 89.8 cm, no photo sessions yet, and push-up best sets rising from 11 to 13 reps."
-  - src: "/projects/recomp/5-backup.jpg"
+    title: Progress
+    rules:
+      - Personal bests and other summaries are worked out from raw records each time, so there is nothing to fall out of step.
+    where: What I Learned
+  - src: /projects/recomp/5-backup.jpg
     alt: "Backup and data settings: an encrypted backup protected by a password of at least 8 characters, with a note that Recomp can't recover a forgotten password because there is no server, a choice to leave out or include photos, and the start of the automatic weekly backup card."
+    title: Backup and data
+    rules:
+      - Backups are encrypted with Tink streaming AES-256-GCM under a password-derived key (PBKDF2-HMAC-SHA256, 600,000 iterations by default).
+      - Restore replaces everything or nothing.
+    where: Architecture › Encryption in a small Kotlin module
+readFor:
+  - Idempotent state changes
+  - Restore that can't half-finish
+  - Integer thousandths and one rounding rule
+lesson: Much of the correctness here comes from deciding what not to store.
+underneath:
+  - k: Correct under contention
+    v: Marking a meal eaten is one conditional UPDATE; two calls at once give one MARKED and one ALREADY_EATEN, and a failed write rolls back without blocking the queue.
+  - k: History you can trust
+    v: Foods, recipes and templates get new versions instead of edits, logged items keep their own snapshot, and target revisions are superseded, never edited.
+  - k: Derive, don't store
+    v: Personal bests, the Last 30 days view and the maintenance estimate are worked out from raw records each time.
+  - k: Safe to change
+    v: 429 Jest tests pin the rules and their wording, and a restore is staged, migrated forward and checked with PRAGMA foreign_key_check before the live tables are swapped.
 ---
 
 {/* Every claim below is listed with its evidence in VERIFICATION.md. */}
@@ -55,6 +107,8 @@ Drawing the screens was the easy part; keeping months of records honest was not.
 ### One write path
 
 Every write goes through `getWriteQueue(db).run(...)`. It runs writes one at a time, each in a `BEGIN IMMEDIATE` transaction on a dedicated write connection, and bumps `data_revision` so screens reload. If a write throws, its transaction rolls back and the next write in the queue still runs. I avoided expo-sqlite's `withExclusiveTransactionAsync` because it opens a connection with foreign keys off.
+
+<Figure name="recomp-flow" />
 
 ### Versions instead of edits
 

@@ -1,15 +1,39 @@
 ---
-title: "Reporting & Analytics Engine"
-description: "A reporting layer for an operational Django platform that turns high-volume transactional data into fast, accurate management dashboards — built on PostgreSQL materialized views, targeted indexes and a read replica."
-problem: "As data volume grew, the ad-hoc queries behind management reports started taking minutes to complete, blocking the admin interface during business hours and creating pressure to skip reporting entirely."
-impact: "Reporting queries went from 2–5 minute runtimes to under 500 ms. Dashboard data refreshes on a predictable schedule, and report traffic no longer blocks the admin or competes with transactional writes."
-tags: ["Python", "Django", "PostgreSQL", "Materialized views", "Celery", "REST API", "GCP"]
+title: Reporting & Analytics Engine
+description: A reporting layer for an operational Django platform that turns high-volume transactional data into fast, accurate management dashboards — built on PostgreSQL materialized views, targeted indexes and a read replica.
+problem: As data volume grew, the ad-hoc queries behind management reports started taking minutes to complete, blocking the admin interface during business hours and creating pressure to skip reporting entirely.
+impact: Reporting queries went from 2–5 minute runtimes to under 500 ms. Dashboard data refreshes on a predictable schedule, and report traffic no longer blocks the admin or competes with transactional writes.
+tags:
+  - Python
+  - Django
+  - PostgreSQL
+  - Materialized views
+  - Celery
+  - REST API
+  - GCP
 order: 2
-role: "Lead Backend Engineer"
+role: Lead Backend Engineer
 metrics:
-  - { value: "<500ms", label: "Report queries, down from 2–5 minutes" }
-  - { value: "Hourly", label: "Intraday view refresh, non-blocking" }
-stack: ["Django", "PostgreSQL", "Materialized views", "Celery", "Cloud SQL"]
+  - value: <500ms
+    label: Report queries, down from 2–5 minutes
+  - value: Hourly
+    label: Intraday view refresh, non-blocking
+stack:
+  - Django
+  - PostgreSQL
+  - Materialized views
+  - Celery
+  - Cloud SQL
+readFor:
+  - Materialized views
+  - Tiered freshness
+  - Read replica routing
+lesson: Database performance work starts with measurement.
+underneath:
+  - k: Derive, don't store
+    v: Aggregates pre-computed in materialized views, refreshed on a schedule
+  - k: Fast where it matters
+    v: Report queries from 2–5 minutes to under 500 ms
 ---
 
 {/* TODO: add `period` to frontmatter (e.g. period: "2023 — 2024") — not stated anywhere yet, so it is omitted. */}

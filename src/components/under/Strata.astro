@@ -1,0 +1,60 @@
+---
+// Restructures a rendered case-study body into the two strata.
+//   Surface sections (Overview, The Challenge, What I Learned …): plain reading.
+//   Underneath sections (Architecture, Technical Highlights, What I Built): a charcoal panel
+//   where every ### becomes a folded note (<details class="under">) showing its first sentence.
+// The MDX itself stays ordinary Markdown; this runs on the server at build time.
+interface Props {
+  /** h2 titles rendered as Underneath panels. */
+  under?: string[];
+}
+
+const { under = ['Architecture', 'Technical Highlights', 'What I Built'] } = Astro.props;
+const UNDER = new Set(under);
+const html = await Astro.slots.render('default');
+
+const stripTags = (s: string) => s.replace(/<[^>]+>/g, '').trim();
+const attr = (attrs: string, name: string) => attrs.match(new RegExp(`${name}="([^"]*)"`))?.[1];
+const firstSentence = (s: string) => (stripTags(s).match(/^(.+?[.!?])(?=\s|$)/)?.[1] ?? stripTags(s));
+
+const parts = html.split(/(?=<h2[\s>])/);
+const out: string[] = [];
+if (parts[0].trim()) out.push(`<div class="surface-sec prose-content">${parts[0]}</div>`);
+
+for (const part of parts.slice(1)) {
+  const m = part.match(/^<h2([^>]*)>([\s\S]*?)<\/h2>/);
+  if (!m) { out.push(part); continue; }
+  const id = attr(m[1], 'id') ?? '';
+  const inner = m[2];
+  const title = stripTags(inner);
+  const body = part.slice(m[0].length);
+
+  if (!UNDER.has(title)) {
+    out.push(`<section class="surface-sec" id="${id}" data-section="${title}" data-tier="s"><h2>${inner}</h2><div class="prose-content">${body}</div></section>`);
+    continue;
+  }
+
+  const chunks = body.split(/(?=<h3[\s>])/);
+  const intro = chunks[0].trim();
+  const notes = chunks.slice(1).map((chunk, k) => {
+    const h = chunk.match(/^<h3([^>]*)>([\s\S]*?)<\/h3>/);
+    if (!h) return chunk;
+    const rest = chunk.slice(h[0].length);
+    const p = rest.match(/<p>([\s\S]*?)<\/p>/);
+    const first = p ? firstSentence(p[1]) : '';
+    const num = String(k + 1).padStart(2, '0');
+    return `<details class="under" data-section="${stripTags(h[2])}" data-tier="u">`
+      + `<summary><span class="ul">${num}</span><span class="ut"><h3${h[1]}>${h[2]}</h3>${first ? `<span class="first">${first}</span>` : ''}</span><span class="uc" aria-hidden="true"></span></summary>`
+      + `<div class="prose-content">${rest}</div></details>`;
+  });
+  out.push(
+    `<section class="under-sec" id="${id}" data-section="${title}" data-tier="u">`
+      + `<header><h2>${inner}</h2><span class="label">Underneath · ${notes.length} notes</span></header>`
+      + (intro ? `<div class="u-intro prose-content">${intro}</div>` : '')
+      + notes.join('')
+      + `</section>`,
+  );
+}
+---
+
+<Fragment set:html={out.join('\n')} />

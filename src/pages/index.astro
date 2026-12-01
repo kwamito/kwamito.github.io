@@ -1,136 +1,128 @@
 ---
 import Layout from '../components/layout/Layout.astro';
-import Hero from '../components/home/Hero.astro';
-import StatsStrip from '../components/home/StatsStrip.astro';
-import CTASection from '../components/home/CTASection.astro';
-import SectionHeading from '../components/ui/SectionHeading.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import BlogCard from '../components/BlogCard.astro';
-import SkillCard from '../components/SkillCard.astro';
-import { getSortedProjects, getPublishedPosts, readingTime } from '../lib/content';
+import SyncBand from '../components/under/SyncBand.astro';
+import StratumCard from '../components/under/StratumCard.astro';
+import UnderStrip from '../components/under/UnderStrip.astro';
+import ContactBlock from '../components/under/ContactBlock.astro';
+import HeroVisual from '../components/hero/HeroVisual.astro';
+import { site } from '../config/site';
+import { about, role, beyondCaseStudies } from '../data/profile';
+import { getSortedProjects, getPublishedPosts, readingTime, formatDate } from '../lib/content';
 
-const [leadProject, ...otherProjects] = (await getSortedProjects()).slice(0, 3);
-const latestPosts = (await getPublishedPosts()).slice(0, 3);
-
-const coreSkills = [
-  {
-    title: 'Core backend',
-    description: 'APIs, background jobs and domain logic in the Python and Django ecosystem.',
-    skills: ['Python', 'Django', 'DRF', 'REST APIs', 'Celery'],
-  },
-  {
-    title: 'Data',
-    description: 'PostgreSQL as the source of truth, modelled and tuned for reporting at volume.',
-    skills: ['PostgreSQL', 'Query optimization', 'Indexing', 'Materialized views'],
-  },
-  {
-    title: 'Cloud & delivery',
-    description: 'Containerised services on Google Cloud with automated pipelines.',
-    skills: ['GCP', 'Cloud Run', 'Cloud SQL', 'Docker', 'GitHub Actions'],
-  },
-];
-
-const section = 'border-t border-line py-20 sm:py-28';
-const moreLink = 'link text-sm font-medium';
+const projects = await getSortedProjects();
+const isPersonal = (p: (typeof projects)[number]) => (p.data.role ?? '').toLowerCase().includes('personal project');
+const work = projects.filter((p) => !isPersonal(p));
+const personal = projects.filter(isPersonal);
+const [lead, ...rest] = work;
+const posts = (await getPublishedPosts()).slice(0, 3);
+const indexOf = (p: (typeof projects)[number]) => projects.indexOf(p) + 1;
 ---
 
 <Layout
   title="Home"
   description="Nana Kwame Oparrey Kuhney — lead backend engineer in Accra, Ghana. Scholarship lifecycle platforms, reporting engines and cloud infrastructure built with Django, PostgreSQL and Google Cloud."
 >
-  <Hero />
-  <StatsStrip />
+  <section class="wrap hero animate-rise" aria-labelledby="hero-title">
+    <div class="hero-copy">
+    <p class="label">{site.role} · {site.location}</p>
+    <h1 class="text-display" id="hero-title">Backends for multi-stage workflows where every decision is on the record.</h1>
+    <p class="lede">
+      I design and run Django and PostgreSQL systems on Google Cloud. My flagship is the backend for a scholarship
+      programme: the full award lifecycle, 12 staff roles, multi-stage approvals and a change history on every
+      record that matters.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/projects/">Read the case studies</a>
+      <a class="btn btn-ghost" href="/contact/">Get in touch</a>
+    </div>
+    <p class="meta">
+      <span class="avail">{site.availability}</span>
+      <span>Switch <b>Underneath</b> on (top right) to open every engineering note.</span>
+    </p>
+    </div>
+    <HeroVisual />
+  </section>
 
-  <section class={section}>
-    <div class="wrap">
-      <SectionHeading
-        label="Selected work"
-        title="Systems in production."
-        subtitle="Architecture, trade-offs and outcomes from the platforms I lead."
-        class="mb-12"
-      />
+  <div class="wrap"><p class="theline" aria-hidden="true">surface ↑ · underneath ↓</p></div>
+  <SyncBand />
 
-      <div class="grid gap-6 md:grid-cols-2">
-        {leadProject && (
-          <div class="md:col-span-2">
-            <ProjectCard
-              size="lead"
-              index={1}
-              title={leadProject.data.title}
-              description={leadProject.data.description}
-              problem={leadProject.data.problem}
-              impact={leadProject.data.impact}
-              tags={leadProject.data.tags}
-              slug={leadProject.id}
-              metrics={leadProject.data.metrics}
-            />
-          </div>
-        )}
-        {otherProjects.map((project, i) => (
-          <ProjectCard
-            index={i + 2}
-            title={project.data.title}
-            description={project.data.description}
-            problem={project.data.problem}
-            impact={project.data.impact}
-            tags={project.data.tags}
-            slug={project.id}
-          />
+  <section class="wrap sec" aria-labelledby="work-title">
+    <div class="sec-head">
+      <div><p class="label">Selected work</p><h2 class="text-heading" id="work-title">What each system does, and what holds it up.</h2></div>
+      <a class="tlink" href="/projects/">All {projects.length} case studies →</a>
+    </div>
+    <div class="strata two">
+      {lead && <StratumCard project={lead} index={indexOf(lead)} lead />}
+      {rest.map((p) => <StratumCard project={p} index={indexOf(p)} />)}
+    </div>
+    {personal.length > 0 && (
+      <>
+        <div class="sec-head personal-head">
+          <div><p class="label">Personal · Android apps with no backend</p><h3 class="text-heading" style="font-size:22px">Correctness without a server.</h3></div>
+        </div>
+        <div class="strata two">{personal.map((p) => <StratumCard project={p} index={indexOf(p)} />)}</div>
+      </>
+    )}
+  </section>
+
+  <section class="wrap sec" aria-labelledby="about-title">
+    <div class="cols">
+      <div>
+        <p class="label">About</p>
+        <h2 class="text-heading" id="about-title">{role.title}, {role.company}</h2>
+        <div class="prose-content about">{about.map((t) => <p>{t}</p>)}</div>
+        <p><a class="tlink" href="/about/">Experience, skills and how I work →</a></p>
+      </div>
+      <div class="stratum" style="align-self:start">
+        <div class="st-top">
+          <p class="st-k"><span>{role.period}</span><span>{role.type}</span></p>
+          <p class="desc">Beyond the case studies: monitoring, security practice, standards and mentoring.</p>
+        </div>
+        <UnderStrip summary="Observability · API security · standards · mentoring" rows={beyondCaseStudies} />
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="wrap sec" id="writing" aria-labelledby="writing-title">
+      <div class="sec-head">
+        <div><p class="label">Writing</p><h2 class="text-heading" id="writing-title">Notes from the backend.</h2></div>
+        <a class="tlink" href="/writing/">All writing →</a>
+      </div>
+      <div class="strata two">
+        {posts.map((post) => (
+          <article class="stratum">
+            <div class="st-top" data-card>
+              <p class="st-k"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, 'short')}</time><span>{readingTime(post.body ?? '')} min read</span></p>
+              <h3 style={`view-transition-name: post-${post.id}; view-transition-class: title-morph`}><a href={`/writing/${post.id}/`} data-card-link>{post.data.title}</a></h3>
+              <p class="desc">{post.data.description}</p>
+            </div>
+          </article>
         ))}
-      </div>
-
-      <p class="mt-10"><a href="/projects/" class={moreLink}>All case studies</a></p>
-    </div>
-  </section>
-
-  <section class={section}>
-    <div class="wrap grid gap-x-12 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <SectionHeading
-          label="Capabilities"
-          title="Where I do my best work."
-          class="mb-12"
-        />
-      </div>
-      <div class="lg:col-span-8">
-        <div class="border-b border-line">
-          {coreSkills.map((s) => (
-            <SkillCard title={s.title} description={s.description} skills={s.skills} />
-          ))}
-        </div>
-        <p class="mt-10"><a href="/skills/" class={moreLink}>Full skills breakdown</a></p>
-      </div>
-    </div>
-  </section>
-
-  {latestPosts.length > 0 && (
-    <section class={section}>
-      <div class="wrap grid gap-x-12 lg:grid-cols-12">
-        <div class="lg:col-span-4">
-          <SectionHeading
-            label="Writing"
-            title="Notes from the backend."
-            subtitle="Lessons from building and operating production systems."
-            class="mb-12"
-          />
-        </div>
-        <div class="lg:col-span-8">
-          <div class="border-b border-line">
-            {latestPosts.map((post) => (
-              <BlogCard
-                title={post.data.title}
-                description={post.data.description}
-                date={post.data.date}
-                slug={post.id}
-                readingTime={readingTime(post.body ?? '')}
-              />
-            ))}
-          </div>
-          <p class="mt-10"><a href="/writing/" class={moreLink}>All writing</a></p>
-        </div>
       </div>
     </section>
   )}
 
-  <CTASection />
+  <ContactBlock />
 </Layout>
+
+<style>
+  .hero { padding-block: 48px 36px; }
+  .hero h1 { margin: 16px 0 0; max-width: 18ch; }
+  .lede { margin: 20px 0 0; max-width: 40rem; font-size: 18.5px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+  .actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .meta { margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font: 400 13px var(--font-mono); color: var(--subtle); }
+  .meta .avail::before { content: '● '; color: var(--accent); }
+  .meta b { color: var(--fg); font-weight: 500; }
+  @media (min-width: 1100px) {
+    .hero { padding-block: 56px 36px; display: grid; grid-template-columns: minmax(0, 1fr) 430px; column-gap: 40px; align-items: center; }
+  }
+  .sec-head h2, .sec-head h3 { margin: 8px 0 0; }
+  .personal-head { margin-top: 44px; margin-bottom: 18px; }
+  .about { margin-top: 12px; }
+  .about p { margin-bottom: 14px; }
+</style>
+
+<script>
+  import '../scripts/card-click';
+</script>

@@ -1,7 +1,10 @@
 ---
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
-import geistLatinWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import plexLatinWoff2 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 import '../../styles/global.css';
 import Navbar from './Navbar.astro';
 import Footer from './Footer.astro';
@@ -59,8 +62,8 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)" />
 
     <!-- Theme: prevent flash of wrong theme -->
     <script is:inline>
@@ -71,11 +74,14 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
         if (stored === 'dark' || (!stored && prefersDark)) {
           document.documentElement.classList.add('dark');
         }
+        let under = null;
+        try { under = localStorage.getItem('underneath'); } catch (e) {}
+        document.documentElement.dataset.under = under === 'on' ? 'on' : 'off';
       })();
     </script>
 
-    <!-- Fonts: self-hosted via @fontsource-variable; preload the latin body face -->
-    <link rel="preload" href={geistLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <!-- Fonts: self-hosted IBM Plex via @fontsource; preload the latin body face -->
+    <link rel="preload" href={plexLatinWoff2} as="font" type="font/woff2" crossorigin />
 
     <!-- Icons -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -131,7 +137,7 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <!-- Skip to main content for accessibility -->
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-fg focus:text-canvas focus:rounded-lg focus:font-medium"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-fg focus:text-canvas focus:rounded-full focus:font-medium"
     >
       Skip to main content
     </a>
@@ -143,5 +149,10 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
     </main>
 
     <Footer />
+
+    <script>
+      import '../../scripts/under';
+      import '../../scripts/copy';
+    </script>
   </body>
 </html>

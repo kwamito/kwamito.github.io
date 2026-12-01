@@ -1,28 +1,78 @@
 ---
-title: "Stash — Offline Budgeting for Ghana"
+title: Stash — Offline Budgeting for Ghana
 description: "A personal budgeting app for Android built for Ghanaian users: GHS-first, investments modelled on local instruments, and quick capture from pasted MoMo and bank alerts. No backend, no account, no network calls."
-problem: "Generic budgeting apps assume card feeds, foreign currencies and Western investment products. Day-to-day money in Ghana moves through MTN MoMo and bank SMS alerts, and savings go into T-bills, money-market funds and GSE shares — none of which those apps model well. I also wanted my financial data to stay on my phone."
-impact: "A full-featured, offline-only budgeting app — accounts, budgets, debts, investments, goals and recurring rules — with domain rules for money handled in one tested core of 263 Jest tests, and persistence that writes only what changed."
-tags: ["React Native", "Expo", "TypeScript", "SQLite", "Android", "Jest"]
+problem: Generic budgeting apps assume card feeds, foreign currencies and Western investment products. Day-to-day money in Ghana moves through MTN MoMo and bank SMS alerts, and savings go into T-bills, money-market funds and GSE shares — none of which those apps model well. I also wanted my financial data to stay on my phone.
+impact: A full-featured, offline-only budgeting app — accounts, budgets, debts, investments, goals and recurring rules — with domain rules for money handled in one tested core of 263 Jest tests, and persistence that writes only what changed.
+tags:
+  - React Native
+  - Expo
+  - TypeScript
+  - SQLite
+  - Android
+  - Jest
 order: 4
-role: "Sole developer — personal project"
+role: Sole developer — personal project
 period: "2026"
 metrics:
-  - { value: "263", label: "Jest tests of pure domain logic" }
-  - { value: "0", label: "Network calls — offline-only by design" }
-  - { value: "v2", label: "Versioned backup format that still restores v1" }
-stack: ["Expo SDK 53", "React Native 0.79", "React 19", "expo-router", "TypeScript", "expo-sqlite", "Jest"]
+  - value: "263"
+    label: Jest tests of pure domain logic
+  - value: "0"
+    label: Network calls — offline-only by design
+  - value: v2
+    label: Versioned backup format that still restores v1
+stack:
+  - Expo SDK 53
+  - React Native 0.79
+  - React 19
+  - expo-router
+  - TypeScript
+  - expo-sqlite
+  - Jest
 screenshots:
-  - src: "/projects/stash-budget-app/1-home.jpg"
+  - src: /projects/stash-budget-app/1-home.jpg
     alt: "Stash home screen: a suggestion to invest part of new income, total balance across bank, MoMo and cash accounts, and a warning that spending is running ahead of the monthly budget"
-  - src: "/projects/stash-budget-app/2-home-more.jpg"
+    title: Home
+    rules:
+      - Auto-invest tags each contribution with the income it came from, so the same income is never invested twice.
+      - Account balance = opening balance + income − expenses ± transfers.
+    where: Money rules in one place
+  - src: /projects/stash-budget-app/2-home-more.jpg
     alt: "Stash home screen continued: invested total with a 91-day T-bill nearing maturity, monthly income and expenses, a two-week logging streak, and money owed to the user"
-  - src: "/projects/stash-budget-app/3-budgets.jpg"
+    title: Home, continued
+    rules:
+      - T-bill interest uses a 364-day year.
+      - Investment payouts book only the gain as income.
+    where: Money rules in one place
+  - src: /projects/stash-budget-app/3-budgets.jpg
     alt: "Stash budgets screen: amount spent against the monthly budget with category budgets for dining out, shopping and groceries"
-  - src: "/projects/stash-budget-app/4-reports-month.jpg"
+    title: Budgets
+    rules:
+      - Budgets with rollover and copy-forward
+    where: Features
+  - src: /projects/stash-budget-app/4-reports-month.jpg
     alt: "Stash monthly report: a donut chart of spending broken down by category with percentages of the total"
-  - src: "/projects/stash-budget-app/5-reports-year.jpg"
+    title: Monthly report
+    rules:
+      - Accounts and transfers; transactions with category splits, tags and receipt photos
+    where: Features
+  - src: /projects/stash-budget-app/5-reports-year.jpg
     alt: "Stash yearly report: income, expenses and amount kept for the year, with a month-by-month income and expense bar chart"
+    title: Yearly report
+    rules:
+      - Transfers are excluded from income and expense totals.
+    where: Money rules in one place
+readFor:
+  - Money rules in one tested core
+  - Diffed, serialised writes
+  - Versioned backups
+lesson: Offline-only is a feature, not a limitation, but it moves responsibility onto the client.
+underneath:
+  - k: Correct under contention
+    v: A single serialised write chain
+  - k: History you can trust
+    v: Versioned backups; v2 still restores v1
+  - k: Safe to change
+    v: 263 tests on pure domain logic
 ---
 
 
@@ -54,6 +104,8 @@ Each record type — accounts, transactions, budgets, debts, investments, goals,
 ### Writing only what changed
 
 After each state change, the persistence layer diffs the new state against the last saved baseline and writes only the changed rows. All writes go through a single serialised write chain, and a failed write never becomes the baseline for the next diff — so a transient failure is retried on the next save instead of being silently forgotten.
+
+<Figure name="writes" />
 
 ### Features
 

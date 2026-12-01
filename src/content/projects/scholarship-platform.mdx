@@ -1,18 +1,55 @@
 ---
-title: "Scholarship Platform"
+title: Scholarship Platform
 description: "The backend for a scholarship programme: the full award lifecycle from application to completion, built on Django, PostgreSQL and Google Cloud."
-problem: "A scholarship runs for years per scholar and involves applicants and 12 distinct staff roles. Every decision has to be traceable, every approval has to happen in the right order, and the same records are edited concurrently by people with very different permissions."
-impact: "One backend now carries a scholar through the whole programme, with multi-stage approval workflows, full change history on 56 models, and 1,085 automated tests guarding it."
-tags: ["Python", "Django", "Django REST Framework", "PostgreSQL", "GCP", "Terraform", "Redis"]
+problem: A scholarship runs for years per scholar and involves applicants and 12 distinct staff roles. Every decision has to be traceable, every approval has to happen in the right order, and the same records are edited concurrently by people with very different permissions.
+impact: One backend now carries a scholar through the whole programme, with multi-stage approval workflows, full change history on 56 models, and 1,085 automated tests guarding it.
+tags:
+  - Python
+  - Django
+  - Django REST Framework
+  - PostgreSQL
+  - GCP
+  - Terraform
+  - Redis
 order: 1
-role: "Lead Backend Engineer"
-period: "2024 — present"
+role: Lead Backend Engineer
+period: 2024 — present
 metrics:
-  - { value: "1,085", label: "Automated tests across 57 files" }
-  - { value: "12", label: "Staff roles with composed, per-endpoint permissions" }
-  - { value: "4", label: "Multi-stage approval workflows modelled as state machines" }
-  - { value: "98%", label: "Of backend commits, May 2024 to present" }
-stack: ["Django 5", "Django REST Framework", "PostgreSQL (Cloud SQL)", "Redis", "Cloud Tasks", "App Engine", "Cloud Storage", "Terraform", "GitHub Actions", "Sentry"]
+  - value: 1,085
+    label: Automated tests across 57 files
+  - value: "12"
+    label: Staff roles with composed, per-endpoint permissions
+  - value: "4"
+    label: Multi-stage approval workflows modelled as state machines
+  - value: 98%
+    label: Of backend commits, May 2024 to present
+stack:
+  - Django 5
+  - Django REST Framework
+  - PostgreSQL (Cloud SQL)
+  - Redis
+  - Cloud Tasks
+  - App Engine
+  - Cloud Storage
+  - Terraform
+  - GitHub Actions
+  - Sentry
+readFor:
+  - State machines
+  - Row locks under contention
+  - Audit history on 56 models
+lesson: On a system like this, the data model is the product.
+underneath:
+  - k: Correct under contention
+    v: Row locks with `select_for_update` on approval steps
+  - k: History you can trust
+    v: Full change history on 56 models
+  - k: Derive, don't store
+    v: Dependent statuses derived from other records
+  - k: Fast where it matters
+    v: Admin audit removed full-table loads
+  - k: Safe to change
+    v: 1,085 tests; 422 migrations
 ---
 
 ## Overview
@@ -38,6 +75,8 @@ A scholar's record is touched by many people over many years, and each of them i
 
 Each long-running process (four of them) is an explicit state machine rather than a set of loosely related flags. Every transition is checked on the server against the acting user's role and the record's current state, and statuses that depend on other records are derived from them rather than stored separately, so they can't drift out of sync.
 
+<Figure name="transition" />
+
 ### Permissions composed per endpoint
 
 Access control is built from small role-based permission classes composed per endpoint, then combined with object ownership checks: an applicant sees only their own records, and a reviewer sees only what's assigned to them. Public endpoints are rate-limited.
@@ -59,6 +98,8 @@ Infrastructure is defined in Terraform, secrets live in Secret Manager, and Redi
 ### Concurrency-safe state transitions
 
 Approval steps lock the rows they change with `select_for_update`, so two staff members acting on the same record at the same moment are serialised and the second sees the result of the first. ID allocation uses a PostgreSQL sequence, which keeps record creation correct under burst load.
+
+<Race />
 
 ### Full change history for audit
 
