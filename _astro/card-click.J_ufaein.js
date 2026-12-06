@@ -1,0 +1,1 @@
+document.addEventListener(`click`,e=>{let t=e.target,n=t?.closest(`[data-card]`);if(!n||t?.closest(`a, button, input, select, textarea`)||window.getSelection()?.toString())return;let r=n.querySelector(`[data-card-link]`);r&&(e.metaKey||e.ctrlKey?window.open(r.href,`_blank`,`noopener`):r.click())});

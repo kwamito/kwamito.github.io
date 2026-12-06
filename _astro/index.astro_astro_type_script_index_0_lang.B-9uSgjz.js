@@ -1,0 +1,1 @@
+import"./card-click.J_ufaein.js";
